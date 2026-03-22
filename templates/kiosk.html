@@ -517,7 +517,7 @@ tbody tr:nth-child(odd) .td-num {
 // No Alpine.js, no modules, no classes - pure vanilla ES5
 
 var CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSeZjP4HadboLuS8v4KVobNqsKtjaBpBJ8oCuPCC-OjfkCtCWA8N_asuxkedh7QSGhsrXU0JU_bV_Rn/pub?gid=1804527038&single=true&output=csv';
-var REFRESH_MS = 90000;
+var REFRESH_MS = 10000;
 
 function esc(text) {
   if (!text) return '';
@@ -568,15 +568,37 @@ function normalizeKey(h) {
   return k;
 }
 
+var _loadingXhr = null; // guard against concurrent XHR
+var _lastSuccessfulLoad = 0; // timestamp for staleness detection
+var _consecutiveFailures = 0;
+
 function loadBeers() {
+  // Abort previous in-flight request to prevent XHR accumulation on slow networks
+  if (_loadingXhr) {
+    try { _loadingXhr.abort(); } catch (e) { /* ignore */ }
+  }
+
   var xhr = new XMLHttpRequest();
+  _loadingXhr = xhr;
   xhr.open('GET', CSV_URL, true);
+  xhr.timeout = 8000; // 8s timeout for slow pub WiFi
+  xhr.ontimeout = function() {
+    _loadingXhr = null;
+    _consecutiveFailures++;
+    showStaleness();
+  };
   xhr.onreadystatechange = function() {
     if (xhr.readyState !== 4) return;
+    _loadingXhr = null;
 
     if (xhr.status !== 200) {
-      document.getElementById('loading').textContent = 'Nepodařilo se načíst nabídku.';
-      // offline
+      _consecutiveFailures++;
+      showStaleness();
+      // Show error only on first load (loading element is hidden after success)
+      var loadEl = document.getElementById('loading');
+      if (loadEl && loadEl.style.display !== 'none') {
+        loadEl.textContent = 'Nepoda\u0159ilo se na\u010d\u00edst nab\u00eddku.';
+      }
       return;
     }
 
@@ -588,8 +610,47 @@ function loadBeers() {
       if (lines[i].trim()) nonEmpty.push(lines[i]);
     }
 
-    if (nonEmpty.length === 0) return;
+    if (nonEmpty.length === 0) {
+      _consecutiveFailures++;
+      showStaleness();
+      return;
+    }
 
+    // Wrap DOM construction in try-catch to prevent blank screen on malformed data
+    try {
+      buildBeerTable(nonEmpty);
+      _consecutiveFailures = 0;
+      _lastSuccessfulLoad = Date.now();
+      hideStaleness();
+    } catch (e) {
+      _consecutiveFailures++;
+      showStaleness();
+      console.warn('Kiosk: beer table build failed:', e.message);
+    }
+  };
+  xhr.send();
+}
+
+// Staleness indicator — visible warning when data is outdated
+function showStaleness() {
+  var annEl = document.getElementById('announcement');
+  if (!annEl) return;
+  if (_lastSuccessfulLoad === 0) return; // no successful load yet
+  var ageSec = Math.floor((Date.now() - _lastSuccessfulLoad) / 1000);
+  if (ageSec > 30) {
+    annEl.setAttribute('data-stale', 'true');
+    annEl.style.borderBottom = '2px solid #c53030';
+  }
+}
+
+function hideStaleness() {
+  var annEl = document.getElementById('announcement');
+  if (!annEl) return;
+  annEl.removeAttribute('data-stale');
+  annEl.style.borderBottom = '';
+}
+
+function buildBeerTable(nonEmpty) {
     // Announcement from row 1, columns C-F
     var firstRow = parseCSVLine(nonEmpty[0]);
     var ann = [];
@@ -597,11 +658,11 @@ function loadBeers() {
     for (a = 2; a <= 5; a++) {
       if (firstRow[a]) ann.push(firstRow[a]);
     }
-    var announcement = ann.join(' ');
+    var announcementText = ann.join(' ');
 
     var annEl = document.getElementById('announcement');
-    if (announcement) {
-      annEl.textContent = announcement;
+    if (announcementText) {
+      annEl.textContent = announcementText;
       annEl.style.display = '';
     } else {
       annEl.style.display = 'none';
@@ -612,14 +673,14 @@ function loadBeers() {
     var h;
     for (h = 0; h < nonEmpty.length; h++) {
       var lower = nonEmpty[h].toLowerCase();
-      if (lower.indexOf('pivo') !== -1 || lower.indexOf('pivovar') !== -1 || lower.indexOf('název') !== -1) {
+      if (lower.indexOf('pivo') !== -1 || lower.indexOf('pivovar') !== -1 || lower.indexOf('n\u00e1zev') !== -1) {
         headerIdx = h;
         break;
       }
     }
 
     if (headerIdx < 0) {
-      document.getElementById('loading').textContent = 'Žádná piva na čepu.';
+      document.getElementById('loading').textContent = '\u017d\u00e1dn\u00e1 piva na \u010depu.';
       return;
     }
 
@@ -630,18 +691,21 @@ function loadBeers() {
       headers.push(normalizeKey(rawHeaders[hi]));
     }
 
+    // Pre-compute column indices once (not per-row)
+    var breweryIdx = -1;
+    var nameIdx = -1;
+    var ci;
+    for (ci = 0; ci < headers.length; ci++) {
+      if (headers[ci] === 'pivovar') breweryIdx = ci;
+      if (headers[ci] === 'nazev') nameIdx = ci;
+    }
+
     // Parse beers (deduplicate by brewery+name)
     var beers = [];
     var seen = {};
-    var bi, cells, brewery, name, breweryIdx, nameIdx, ci, key, beer, ki;
+    var bi, cells, brewery, name, key, beer, ki;
     for (bi = headerIdx + 1; bi < nonEmpty.length && beers.length < 12; bi++) {
       cells = parseCSVLine(nonEmpty[bi]);
-      breweryIdx = -1;
-      nameIdx = -1;
-      for (ci = 0; ci < headers.length; ci++) {
-        if (headers[ci] === 'pivovar') breweryIdx = ci;
-        if (headers[ci] === 'nazev') nameIdx = ci;
-      }
       brewery = breweryIdx >= 0 ? (cells[breweryIdx] || '').trim() : '';
       name = nameIdx >= 0 ? (cells[nameIdx] || '').trim() : '';
       if (!brewery && !name) continue;
@@ -792,15 +856,10 @@ function loadBeers() {
 
     // Fit rows to fill entire screen height
     fitToScreen(beers.length);
-  };
-  xhr.send();
 }
 
 function fitToScreen(beerCount) {
-  // Calculate available height for table body
-  var announcement = document.getElementById('announcement');
   var thead = document.querySelector('thead');
-  var tableWrap = document.querySelector('.table-wrap');
 
   // Calculate row height from actual available space
   var tickerEl2 = document.getElementById('ticker-table');
@@ -853,7 +912,14 @@ function fitToScreen(beerCount) {
 }
 
 // ES5 fade helpers (no CSS transitions — TV compatible)
+// Track per-element rAF IDs to cancel overlapping fade animations
+var _fadeAnimIds = {};
+function _fadeKey(el) { return el.id || 'el_' + (el._fadeUid || (el._fadeUid = ++_fadeKey._uid)); }
+_fadeKey._uid = 0;
+
 function fadeIn(el, duration, callback) {
+  var key = _fadeKey(el);
+  if (_fadeAnimIds[key]) { cancelAnimationFrame(_fadeAnimIds[key]); _fadeAnimIds[key] = null; }
   el.style.display = 'block';
   el.style.opacity = '0';
   var start = null;
@@ -863,15 +929,18 @@ function fadeIn(el, duration, callback) {
     el.style.opacity = String(progress);
     el.style.filter = 'alpha(opacity=' + Math.round(progress * 100) + ')';
     if (progress < 1) {
-      requestAnimationFrame(step);
+      _fadeAnimIds[key] = requestAnimationFrame(step);
     } else {
+      _fadeAnimIds[key] = null;
       if (callback) callback();
     }
   }
-  requestAnimationFrame(step);
+  _fadeAnimIds[key] = requestAnimationFrame(step);
 }
 
 function fadeOut(el, duration, callback) {
+  var key = _fadeKey(el);
+  if (_fadeAnimIds[key]) { cancelAnimationFrame(_fadeAnimIds[key]); _fadeAnimIds[key] = null; }
   var start = null;
   function step(ts) {
     if (!start) start = ts;
@@ -879,19 +948,20 @@ function fadeOut(el, duration, callback) {
     el.style.opacity = String(1 - progress);
     el.style.filter = 'alpha(opacity=' + Math.round((1 - progress) * 100) + ')';
     if (progress < 1) {
-      requestAnimationFrame(step);
+      _fadeAnimIds[key] = requestAnimationFrame(step);
     } else {
+      _fadeAnimIds[key] = null;
       el.style.display = 'none';
       if (callback) callback();
     }
   }
-  requestAnimationFrame(step);
+  _fadeAnimIds[key] = requestAnimationFrame(step);
 }
 
 // Initial load
 loadBeers();
 
-// Auto-refresh every 90 seconds
+// Auto-refresh beer data
 setInterval(loadBeers, REFRESH_MS);
 
 // Refit on resize (orientation change, etc.)
@@ -912,26 +982,49 @@ function onGlossaryReady(cb) {
 (function() {
   var basePath = window.location.pathname.replace(/\/kiosk\/?$/, '');
   var url = basePath + '/glosar-data/';
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', url, true);
-  xhr.onreadystatechange = function() {
-    if (xhr.readyState !== 4) return;
-    if (xhr.status !== 200) { console.warn('Glossary fetch failed:', xhr.status, url); return; }
-    try {
-      // Extract JSON — response may be wrapped in HTML by Zola minifier
-      var text = xhr.responseText;
-      var start = text.indexOf('[');
-      var end = text.lastIndexOf(']');
-      if (start === -1 || end === -1) { console.warn('Glossary: no JSON array found'); return; }
-      _glossaryData = JSON.parse(text.substring(start, end + 1));
-      console.log('Glossary loaded:', _glossaryData.length, 'terms');
-      for (var i = 0; i < _glossaryCallbacks.length; i++) {
-        _glossaryCallbacks[i](_glossaryData);
+  var MAX_RETRIES = 3;
+  var RETRY_DELAYS = [5000, 15000, 60000]; // 5s, 15s, 60s backoff
+
+  function fetchGlossary(attempt) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 10000;
+    xhr.ontimeout = function() {
+      console.warn('Glossary fetch timeout, attempt ' + (attempt + 1));
+      retryIfPossible(attempt);
+    };
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status !== 200) {
+        console.warn('Glossary fetch failed:', xhr.status, url);
+        retryIfPossible(attempt);
+        return;
       }
-      _glossaryCallbacks = [];
-    } catch (e) { console.warn('Glossary parse error:', e.message); }
-  };
-  xhr.send();
+      try {
+        var text = xhr.responseText;
+        var start = text.indexOf('[');
+        var end = text.lastIndexOf(']');
+        if (start === -1 || end === -1) { console.warn('Glossary: no JSON array found'); return; }
+        _glossaryData = JSON.parse(text.substring(start, end + 1));
+        console.log('Glossary loaded:', _glossaryData.length, 'terms');
+        for (var i = 0; i < _glossaryCallbacks.length; i++) {
+          _glossaryCallbacks[i](_glossaryData);
+        }
+        _glossaryCallbacks = [];
+      } catch (e) { console.warn('Glossary parse error:', e.message); }
+    };
+    xhr.send();
+  }
+
+  function retryIfPossible(attempt) {
+    if (attempt < MAX_RETRIES) {
+      setTimeout(function() { fetchGlossary(attempt + 1); }, RETRY_DELAYS[attempt]);
+    } else {
+      console.warn('Glossary: all retries exhausted');
+    }
+  }
+
+  fetchGlossary(0);
 })();
 
 // === Dynamic glossary overlay ===
@@ -960,6 +1053,9 @@ function onGlossaryReady(cb) {
   var timer = null;
   var hideTimer = null;
 
+  // Expose overlay visibility for ticker collision avoidance
+  window._overlayVisible = false;
+
   // Use shared glossary loader
   onGlossaryReady(function(terms) {
     glossaryTerms = terms;
@@ -968,49 +1064,72 @@ function onGlossaryReady(cb) {
     }
   });
 
-  function showTerm(idx) {
-    if (glossaryTerms.length === 0) return;
-    if (typeof idx !== 'number') {
-      idx = lastIdx;
-      while (idx === lastIdx && glossaryTerms.length > 1) {
-        idx = Math.floor(Math.random() * glossaryTerms.length);
-      }
+  // Pick a random index different from lastIdx
+  function pickIdx(requestedIdx) {
+    if (typeof requestedIdx === 'number') {
+      return Math.max(0, Math.min(requestedIdx, glossaryTerms.length - 1));
     }
-    idx = Math.max(0, Math.min(idx, glossaryTerms.length - 1));
-    lastIdx = idx;
+    var idx = lastIdx;
+    while (idx === lastIdx && glossaryTerms.length > 1) {
+      idx = Math.floor(Math.random() * glossaryTerms.length);
+    }
+    return idx;
+  }
 
-    var term = glossaryTerms[idx];
+  // Render term content into DOM elements (DRY — used by showTerm + showTermInstant)
+  function renderTerm(term) {
     elTitle.textContent = term.title;
     elEn.textContent = term.en || '';
     elEn.style.display = term.en ? '' : 'none';
     elDesc.textContent = term.desc;
     elFunfact.textContent = term.funfact || '';
     elFunfact.style.display = term.funfact ? '' : 'none';
+  }
 
-    // Calculate reading time from all visible text
+  // Calculate adaptive reading time based on word count
+  function calcReadingMs(term) {
     var allText = term.title + ' ' + (term.en || '') + ' ' + term.desc + ' ' + (term.funfact || '');
     var wordCount = allText.split(/\s+/).length;
-    var readingMs = Math.max(DISPLAY, (wordCount / 5) * 1000 + 2000);
-    readingMs = Math.round(readingMs * 1.2);
+    var ms = Math.max(DISPLAY, (wordCount / 5) * 1000 + 2000);
+    return Math.round(ms * 1.2);
+  }
+
+  // Reschedule next overlay appearance
+  function reschedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(showRandomTerm, INTERVAL);
+  }
+
+  function showTerm(idx) {
+    if (glossaryTerms.length === 0) return;
+    idx = pickIdx(idx);
+    lastIdx = idx;
+
+    var term = glossaryTerms[idx];
+    renderTerm(term);
+    var readingMs = calcReadingMs(term);
 
     if (timer) clearTimeout(timer);
     if (hideTimer) clearTimeout(hideTimer);
+    window._overlayVisible = true;
     fadeIn(overlay, 800, function() {
       hideTimer = setTimeout(function() {
-        fadeOut(overlay, 800);
+        fadeOut(overlay, 800, function() {
+          window._overlayVisible = false;
+        });
       }, readingMs);
     });
-    timer = setTimeout(showRandomTerm, INTERVAL);
+    reschedule();
 
     return term.title + (term.en ? ' (' + term.en + ')' : '');
   }
 
   function hideTerm() {
     if (hideTimer) clearTimeout(hideTimer);
-    fadeOut(overlay, 400);
-    // Reset interval timer
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(showRandomTerm, INTERVAL);
+    fadeOut(overlay, 400, function() {
+      window._overlayVisible = false;
+    });
+    reschedule();
   }
 
   function showTermInstant(idx) {
@@ -1020,29 +1139,20 @@ function onGlossaryReady(cb) {
     lastIdx = idx;
 
     var term = glossaryTerms[idx];
-    elTitle.textContent = term.title;
-    elEn.textContent = term.en || '';
-    elEn.style.display = term.en ? '' : 'none';
-    elDesc.textContent = term.desc;
-    elFunfact.textContent = term.funfact || '';
-    elFunfact.style.display = term.funfact ? '' : 'none';
+    renderTerm(term);
 
     // Show instantly
     overlay.style.display = 'block';
     overlay.style.opacity = '1';
-
-    // Recalculate hide timer
-    var allText = term.title + ' ' + (term.en || '') + ' ' + term.desc + ' ' + (term.funfact || '');
-    var wordCount = allText.split(/\s+/).length;
-    var readingMs = Math.max(DISPLAY, (wordCount / 5) * 1000 + 2000);
-    readingMs = Math.round(readingMs * 1.2);
+    window._overlayVisible = true;
 
     if (hideTimer) clearTimeout(hideTimer);
     hideTimer = setTimeout(function() {
-      fadeOut(overlay, 800);
-    }, readingMs);
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(showRandomTerm, INTERVAL);
+      fadeOut(overlay, 800, function() {
+        window._overlayVisible = false;
+      });
+    }, calcReadingMs(term));
+    reschedule();
   }
 
   function showNextTerm() {
@@ -1100,55 +1210,40 @@ function onGlossaryReady(cb) {
   };
 })();
 
-// === CNN-style ticker bar (state machine) ===
+// === Continuous ticker bar (queue-based, no static text) ===
 (function() {
   var el = document.getElementById('ticker-text');
   if (!el) return;
 
-  // State: 'idle' | 'fadeout' | 'scrolling' | 'pause' | 'fadein'
+  // State: 'idle' | 'scrolling' | 'pause'
   var state = 'idle';
-  var animId = null;       // current requestAnimationFrame ID
-  var pauseTimer = null;   // setTimeout for pause between scroll and fade-in
-  var wisdomTimer = null;  // setTimeout for next wisdom scheduling
+  var animId = null;
+  var pauseTimer = null;
 
   // Config
-  var WISDOM_INTERVAL = 45000;
-  var FADE_MS = 1200;
   var SCROLL_SPEED = 80;
-  var PAUSE_MS = 500;
-
-  // Default static text
-  var S = '\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0';
-  var defaultText = 'KONOVO s.r.o.' + S + '\u2022' + S + 'I\u010cO: 17846927' + S + '\u2022' + S + 'Vrchlick\u00e9ho sad 1893/3, Brno' + S + '\u2022' + S + 'Denn\u011b 16:00\u201324:00' + S + '\u2022' + S + '776 140 840';
+  var PAUSE_BETWEEN = 3000; // 3s pause between items
+  var PROMO_INTERVAL = 15 * 60 * 1000; // 15 min
 
   // Data pools
   var wisdoms = [];
   var events = [];
   var promos = (typeof KIOSK_PROMOS !== 'undefined') ? KIOSK_PROMOS : [
-    'korczis@gmail.com \u2022 linkedin.com/in/korcaktomas \u2022 S laskou vyrobil Tomas Korcak'
+    'korczis@gmail.com \u2022 linkedin.com/in/korcaktomas \u2022 S l\u00e1skou vyrobil Tom\u00e1\u0161 Kor\u010d\u00e1k'
   ];
 
-  // Init: show default text
-  el.textContent = defaultText;
-  el.style.opacity = '1';
+  // Queue: items to display next. When empty, refill from pools.
+  var queue = [];
+  var wisdomIdx = 0;
+  var lastPromoTime = 0;
 
-  // Cancel any running animation (does NOT cancel wisdom scheduler)
+  // Init: empty ticker, will fill on first cycle
+  el.textContent = '';
+  el.style.opacity = '0';
+
   function cancel() {
     if (animId) { cancelAnimationFrame(animId); animId = null; }
     if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
-  }
-
-  // Animate opacity from→to
-  function animateOpacity(from, to, duration, cb) {
-    var start = null;
-    function step(ts) {
-      if (!start) start = ts;
-      var p = Math.min((ts - start) / duration, 1);
-      el.style.opacity = String(from + (to - from) * p);
-      if (p < 1) { animId = requestAnimationFrame(step); }
-      else { animId = null; if (cb) cb(); }
-    }
-    animId = requestAnimationFrame(step);
   }
 
   // Scroll text from right to left
@@ -1176,91 +1271,111 @@ function onGlossaryReady(cb) {
     animId = requestAnimationFrame(step);
   }
 
-  // Reset element to default static text
-  function resetEl() {
+  function clearEl() {
     el.style.left = '0';
     el.style.width = '';
     el.style.right = '0';
-    el.textContent = defaultText;
+    el.textContent = '';
+    el.style.opacity = '0';
     el.className = 'ticker-text';
   }
 
-  // Main sequence: fade out → set text → scroll → pause → fade in default
-  function scrollMessage(text, cssClass, cb) {
-    if (state !== 'idle') { cancel(); resetEl(); }
+  // Pick next item: events (priority) > promo (every 15m) > wisdom (rotation)
+  function pickNext() {
+    // 1. Today's events get priority
+    var todayEvents = [];
+    for (var i = 0; i < events.length; i++) {
+      if (isToday(events[i].date)) todayEvents.push(events[i]);
+    }
+    if (todayEvents.length > 0 && Math.random() < 0.4) {
+      var ev = todayEvents[Math.floor(Math.random() * todayEvents.length)];
+      var text = formatEventText(ev);
+      if (text) return { text: text, cls: 'ticker-event-today' };
+    }
 
-    state = 'fadeout';
-    animateOpacity(1, 0, FADE_MS, function() {
-      // Set scrolling text
-      el.textContent = text;
-      el.className = 'ticker-text ' + cssClass;
-      state = 'scrolling';
-      animateScroll(function() {
-        state = 'pause';
-        pauseTimer = setTimeout(function() {
-          // Reset to default, fade in
-          resetEl();
-          el.style.opacity = '0';
-          state = 'fadein';
-          animateOpacity(0, 1, FADE_MS, function() {
-            state = 'idle';
-            if (cb) cb();
-          });
-        }, PAUSE_MS);
-      });
+    // 2. Future events (lower priority)
+    if (events.length > 0 && Math.random() < 0.2) {
+      var ev2 = events[Math.floor(Math.random() * events.length)];
+      var text2 = formatEventText(ev2);
+      if (text2) {
+        var cls = isToday(ev2.date) ? 'ticker-event-today' : 'ticker-event';
+        return { text: text2, cls: cls };
+      }
+    }
+
+    // 3. Promo every 15 minutes
+    if (promos.length > 0 && (Date.now() - lastPromoTime) >= PROMO_INTERVAL) {
+      lastPromoTime = Date.now();
+      return { text: promos[Math.floor(Math.random() * promos.length)], cls: 'ticker-promo' };
+    }
+
+    // 4. Wisdom rotation (round-robin through shuffled list)
+    if (wisdoms.length > 0) {
+      var w = wisdoms[wisdomIdx % wisdoms.length];
+      wisdomIdx++;
+      return { text: w, cls: 'ticker-wisdom' };
+    }
+
+    return null;
+  }
+
+  // Main loop: scroll item → pause → next item
+  function showNext() {
+    // Skip while overlay is visible
+    if (window._overlayVisible) {
+      pauseTimer = setTimeout(showNext, 2000);
+      return;
+    }
+
+    var item = pickNext();
+    if (!item) {
+      // No content yet — wait and retry
+      pauseTimer = setTimeout(showNext, 5000);
+      return;
+    }
+
+    state = 'scrolling';
+    el.textContent = item.text;
+    el.className = 'ticker-text ' + item.cls;
+    animateScroll(function() {
+      state = 'pause';
+      clearEl();
+      pauseTimer = setTimeout(function() {
+        state = 'idle';
+        showNext();
+      }, PAUSE_BETWEEN);
     });
   }
 
-  // === Wisdom scheduling ===
-  function scheduleNextWisdom() {
-    if (wisdomTimer) clearTimeout(wisdomTimer);
-    wisdomTimer = setTimeout(triggerWisdom, WISDOM_INTERVAL);
-  }
-
-  function triggerWisdom() {
-    if (wisdoms.length === 0) { scheduleNextWisdom(); return; }
-    var idx = Math.floor(Math.random() * wisdoms.length);
-    scrollMessage(wisdoms[idx], 'ticker-wisdom', scheduleNextWisdom);
-  }
-
-  // Load wisdoms from glossary
+  // === Wisdom loading ===
   onGlossaryReady(function(terms) {
     for (var i = 0; i < terms.length; i++) {
       if (terms[i].funfact) wisdoms.push(terms[i].title + ': ' + terms[i].funfact);
     }
-    // Shuffle
-    for (var j = wisdoms.length - 1; j > 0; j--) {
-      var k = Math.floor(Math.random() * (j + 1));
-      var tmp = wisdoms[j]; wisdoms[j] = wisdoms[k]; wisdoms[k] = tmp;
+    // Also add term descriptions as wisdoms for variety
+    for (var j = 0; j < terms.length; j++) {
+      if (terms[j].desc && terms[j].desc.length > 20) {
+        wisdoms.push(terms[j].title + ' \u2014 ' + terms[j].desc);
+      }
     }
-    scheduleNextWisdom();
+    // Shuffle
+    for (var k = wisdoms.length - 1; k > 0; k--) {
+      var r = Math.floor(Math.random() * (k + 1));
+      var tmp = wisdoms[k]; wisdoms[k] = wisdoms[r]; wisdoms[r] = tmp;
+    }
+    // Start the continuous loop if not already running
+    if (state === 'idle') showNext();
   });
 
-  // === Promo scheduling: at :00, :15, :30, :45 ===
-  function triggerPromo() {
-    var idx = Math.floor(Math.random() * promos.length);
-    scrollMessage(promos[idx], 'ticker-promo');
-  }
+  // Kickstart after short delay (even if glossary hasn't loaded yet — events/promos can show)
+  setTimeout(function() {
+    if (state === 'idle') showNext();
+  }, 3000);
 
-  function schedulePromo() {
-    var now = new Date();
-    var min = now.getMinutes();
-    var sec = now.getSeconds();
-    var nextQ = (Math.floor(min / 15) + 1) * 15;
-    var ms = ((nextQ - min) * 60 - sec) * 1000;
-    if (ms <= 0) ms += 15 * 60 * 1000;
-    setTimeout(function() {
-      triggerPromo();
-      setInterval(triggerPromo, 15 * 60 * 1000);
-    }, ms);
-  }
-  schedulePromo();
-
-  // === Event ticker: load from Firebase and schedule ===
-  var EVENT_INTERVAL = 60000; // show event every 60s
+  // === Event data helpers (used by pickNext) ===
   var categoryLabels = {
-    hudba: 'Hudba', sport: 'Sport', zapas: 'Zápas', degustace: 'Degustace',
-    kviz: 'Kvíz', akce: 'Akce', turnaj: 'Turnaj', tema: 'Tématický večer'
+    hudba: 'Hudba', sport: 'Sport', zapas: 'Z\u00e1pas', degustace: 'Degustace',
+    kviz: 'Kv\u00edz', akce: 'Akce', turnaj: 'Turnaj', tema: 'Tematick\u00fd ve\u010der'
   };
 
   function isToday(dateStr) {
@@ -1269,7 +1384,7 @@ function onGlossaryReady(cb) {
     return t.getFullYear() === e.getFullYear() && t.getMonth() === e.getMonth() && t.getDate() === e.getDate();
   }
 
-  var MONTHS_CS = ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'];
+  var MONTHS_CS = ['led','\u00fano','b\u0159e','dub','kv\u011b','\u010dvn','\u010dvc','srp','z\u00e1\u0159','\u0159\u00edj','lis','pro'];
 
   function formatEventText(ev) {
     if (!ev || !ev.title) return '';
@@ -1285,33 +1400,26 @@ function onGlossaryReady(cb) {
     return '\u25B6 ' + label.toUpperCase() + ' \u2022 ' + dateStr + time + ' \u2022 ' + ev.title;
   }
 
-  function triggerEvent() {
-    if (events.length === 0) return;
-    var idx = Math.floor(Math.random() * events.length);
-    var ev = events[idx];
-    var text = formatEventText(ev);
-    if (!text) return;
-    var cls = isToday(ev.date) ? 'ticker-event-today' : 'ticker-event';
-    scrollMessage(text, cls);
-  }
-
-  // Load events from Firebase via compat SDK (ES5-safe, no dynamic import)
-  // Periodic re-fetch every 10min to keep kiosk data fresh on long-running displays
-  var EVENT_REFRESH_MS = 10 * 60 * 1000;
-  var _eventsScheduled = false;
+  // === Firebase event loading ===
+  var EVENT_REFRESH_MS = 10000;
   var _firebaseDb = null;
 
   // Skip Firebase on very old browsers without Promise (Chromecast Gen 1)
   if (typeof Promise === 'undefined') {
     console.log('Ticker: Promise not supported, skipping Firebase events');
-    return;
-  }
+  } else {
 
-  function loadScript(src, cb) {
+  function loadScript(src, cb, retries) {
+    retries = retries || 0;
     var s = document.createElement('script');
     s.src = src;
     s.onload = cb;
-    s.onerror = function() { console.warn('Ticker: failed to load ' + src); };
+    s.onerror = function() {
+      console.warn('Ticker: failed to load ' + src + ' (attempt ' + (retries + 1) + ')');
+      if (retries < 2) {
+        setTimeout(function() { loadScript(src, cb, retries + 1); }, (retries + 1) * 5000);
+      }
+    };
     document.head.appendChild(s);
   }
 
@@ -1324,25 +1432,13 @@ function onGlossaryReady(cb) {
       snap.forEach(function(doc) {
         var data = doc.data();
         data.id = doc.id;
-        // Validate required fields + freshness
         if (data.date && data.title && new Date(data.date) >= dayAgo) {
           loaded.push(data);
         }
       });
-
-      // Replace events array contents (keep same reference)
       events.length = 0;
       for (var i = 0; i < loaded.length; i++) events.push(loaded[i]);
       console.log('Ticker: loaded ' + events.length + ' events from Firebase');
-
-      // Schedule event ticker on first successful load
-      if (!_eventsScheduled && events.length > 0) {
-        _eventsScheduled = true;
-        setTimeout(function() {
-          triggerEvent();
-          setInterval(triggerEvent, EVENT_INTERVAL);
-        }, 15000);
-      }
     }).catch(function(e) {
       console.warn('Ticker: Firestore query failed, will retry', e);
     });
@@ -1371,8 +1467,6 @@ function onGlossaryReady(cb) {
         app = firebase.initializeApp(config);
       }
       _firebaseDb = firebase.firestore(app);
-
-      // Initial fetch + periodic refresh
       fetchEvents();
       setInterval(fetchEvents, EVENT_REFRESH_MS);
     } catch (e) {
@@ -1386,26 +1480,63 @@ function onGlossaryReady(cb) {
     });
   });
 
+  } // end Promise check
+
+  // === Scroll any text on demand ===
+  function scrollText(text, cssClass) {
+    cancel();
+    clearEl();
+    state = 'scrolling';
+    el.textContent = text;
+    el.className = 'ticker-text ' + (cssClass || 'ticker-wisdom');
+    animateScroll(function() {
+      state = 'pause';
+      clearEl();
+      pauseTimer = setTimeout(function() {
+        state = 'idle';
+        showNext();
+      }, PAUSE_BETWEEN);
+    });
+  }
+
   // === Click handlers ===
   var labelEl = document.querySelector('.ticker-label');
   if (labelEl) {
     labelEl.style.cursor = 'pointer';
-    labelEl.onclick = function(e) { e.stopPropagation(); triggerPromo(); };
+    labelEl.onclick = function(e) {
+      e.stopPropagation();
+      if (promos.length > 0) scrollText(promos[Math.floor(Math.random() * promos.length)], 'ticker-promo');
+    };
   }
   var contentEl = document.querySelector('.ticker-content');
   if (contentEl) {
     contentEl.style.cursor = 'pointer';
-    contentEl.onclick = function() { triggerWisdom(); };
+    contentEl.onclick = function() {
+      if (wisdoms.length > 0) scrollText(wisdoms[Math.floor(Math.random() * wisdoms.length)], 'ticker-wisdom');
+    };
   }
 
   // === Console API ===
   window.ticker = {
-    showWisdom: function() { triggerWisdom(); return 'Wisdom triggered'; },
-    showPromo: function() { triggerPromo(); return 'Promo triggered'; },
-    showEvent: function() { triggerEvent(); return events.length > 0 ? 'Event triggered' : 'No events loaded'; },
-    refreshEvents: function() { fetchEvents(); return 'Refreshing events...'; },
-    scrollText: function(text, cls) { scrollMessage(text || 'Test', cls || 'ticker-wisdom'); return 'Scrolling'; },
-    setInterval: function(s) { WISDOM_INTERVAL = s * 1000; return 'Interval: ' + s + 's'; },
+    showWisdom: function() {
+      if (wisdoms.length === 0) return 'No wisdoms loaded';
+      scrollText(wisdoms[Math.floor(Math.random() * wisdoms.length)], 'ticker-wisdom');
+      return 'Wisdom triggered';
+    },
+    showPromo: function() {
+      scrollText(promos[Math.floor(Math.random() * promos.length)], 'ticker-promo');
+      return 'Promo triggered';
+    },
+    showEvent: function() {
+      if (events.length === 0) return 'No events loaded';
+      var ev = events[Math.floor(Math.random() * events.length)];
+      var text = formatEventText(ev);
+      if (text) scrollText(text, isToday(ev.date) ? 'ticker-event-today' : 'ticker-event');
+      return 'Event triggered';
+    },
+    refreshEvents: function() { if (typeof fetchEvents === 'function') fetchEvents(); return 'Refreshing events...'; },
+    scrollText: function(text, cls) { scrollText(text || 'Test', cls || 'ticker-wisdom'); return 'Scrolling'; },
+    setPause: function(s) { PAUSE_BETWEEN = s * 1000; return 'Pause: ' + s + 's'; },
     state: function() { return state; },
     listWisdoms: function() {
       wisdoms.slice(0, 20).forEach(function(w, i) { console.log(i + ': ' + w.substring(0, 80)); });
@@ -1420,7 +1551,7 @@ function onGlossaryReady(cb) {
       console.log('ticker.showEvent()         \u2014 trigger event');
       console.log('ticker.showPromo()         \u2014 trigger promo');
       console.log('ticker.scrollText("text")  \u2014 scroll custom text');
-      console.log('ticker.setInterval(30)     \u2014 wisdom interval (sec)');
+      console.log('ticker.setPause(5)         \u2014 pause between items (sec)');
       console.log('ticker.state()             \u2014 current state');
       return 'Ticker API';
     }

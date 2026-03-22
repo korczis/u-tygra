@@ -1290,12 +1290,12 @@ function app() {
         this.createKioskUI();
         this.initKioskFortress();
         charlie.trackPWAEngagement('kiosk_mode_activated');
-        // Auto-refresh data every 90 seconds in kiosk mode (GT doctrine: 120s max staleness)
+        // Auto-refresh data every 10 seconds in kiosk mode
         this._lastDataRefresh = Date.now();
         setInterval(async () => {
           await this.refreshBeerData();
           this._lastDataRefresh = Date.now();
-        }, 90000);
+        }, 10000);
         return; // Skip normal initialization in kiosk mode
       }
 
@@ -1618,7 +1618,7 @@ function app() {
       setInterval(() => this._updateKioskClock(), 60000);
 
       // 5. Staleness indicator update
-      setInterval(() => this._updateStalenessIndicator(), 30000);
+      setInterval(() => this._updateStalenessIndicator(), 5000);
 
       // 6. Memory watchdog - reload if heap exceeds 200MB
       if (performance.memory) {
@@ -1680,12 +1680,11 @@ function app() {
       const age = Date.now() - (this._lastDataRefresh || Date.now());
       const ageSec = Math.floor(age / 1000);
 
-      if (ageSec < 120) {
+      if (ageSec < 30) {
         el.textContent = 'Aktuální';
         el.className = 'kiosk-staleness';
       } else {
-        const ageMin = Math.floor(ageSec / 60);
-        el.textContent = `Před ${ageMin} min`;
+        el.textContent = `Před ${ageSec}s`;
         el.className = 'kiosk-staleness stale';
       }
     },
