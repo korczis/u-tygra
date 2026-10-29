@@ -5,158 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Offline - Pivnice U Tygra</title>
   <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(135deg, #0a0705 0%, #1a0f06 25%, #211408 50%, #1a0f06 75%, #0a0705 100%);
-      color: #e8e5d8;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
-    }
-
-    .container {
-      max-width: 600px;
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 1rem;
-      padding: 3rem 2rem;
-    }
-
-    .logo {
-      width: 4rem;
-      height: 4rem;
-      opacity: 0.7;
-      margin: 0 auto 2rem;
-    }
-
-    h1 {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #f08c0f;
-      margin-bottom: 1rem;
-    }
-
-    p {
-      font-size: 1.1rem;
-      line-height: 1.6;
-      color: #b9af89;
-      margin-bottom: 1.5rem;
-    }
-
-    .cached-info {
-      background: rgba(240, 140, 15, 0.1);
-      border: 1px solid rgba(240, 140, 15, 0.2);
-      border-radius: 0.5rem;
-      padding: 1.5rem;
-      margin: 2rem 0;
-      text-align: left;
-    }
-
-    .cached-info h3 {
-      font-size: 1rem;
-      color: #f08c0f;
-      margin-bottom: 0.5rem;
-    }
-
-    .cached-info ul {
-      list-style: none;
-      font-size: 0.9rem;
-    }
-
-    .cached-info li {
-      padding: 0.25rem 0;
-      color: #d3cdb4;
-    }
-
-    .cached-info li:before {
-      content: '✓';
-      color: #22c55e;
-      font-weight: bold;
-      margin-right: 0.5rem;
-    }
-
-    .retry-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: #f08c0f;
-      color: white;
-      padding: 0.75rem 1.5rem;
-      border: none;
-      border-radius: 0.5rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      text-decoration: none;
-    }
-
-    .retry-btn:hover {
-      background: #e17209;
-    }
-
-    .contact-info {
-      margin-top: 2rem;
-      padding-top: 2rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .contact-info a {
-      color: #f08c0f;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .contact-info a:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 640px) {
-      body { padding: 1rem; }
-      .container { padding: 2rem 1.5rem; }
-      h1 { font-size: 1.5rem; }
-      p { font-size: 1rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="/css/tailwind.css">
 </head>
-<body>
-  <div class="container">
-    <img src="/img/logo.svg" alt="U Tygra" class="logo">
+<body class="flex min-h-screen flex-col bg-brew-950 text-brew-100 font-body antialiased">
+  <header>
+    <nav class="border-b border-brew-800/40 px-4 lg:px-6 py-2.5" aria-label="Hlavní navigace">
+      <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between">
+        <a href="/" class="flex items-center">
+          <img src="/img/logo.svg" alt="" class="mr-3 h-8 w-8 opacity-90" role="presentation">
+          <span class="self-center whitespace-nowrap text-base font-bold tracking-wide text-white">U Tygra</span>
+        </a>
+      </div>
+    </nav>
+  </header>
 
-    <h1>Jste offline</h1>
-    <p>Nelze se připojit k internetu, ale můžete si prohlédnout uložené informace o naší pivnici.</p>
+  <main class="flex flex-1 items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-xl rounded-2xl border border-white/5 bg-white/[0.03] px-6 py-8 text-center backdrop-blur-lg sm:px-8 sm:py-12">
+      <img src="/img/logo.svg" alt="U Tygra" class="mx-auto mb-8 h-16 w-16 opacity-70">
 
-    <div class="cached-info">
-      <h3>Dostupné offline:</h3>
-      <ul>
-        <li>Základní informace o pivnici</li>
-        <li>Poslední známá nabídka piv</li>
-        <li>Kontaktní údaje a otevírací doba</li>
-        <li>Fotogalerie interiéru a jídla</li>
-        <li>Informace o salonku</li>
-      </ul>
+      <h1 class="mb-4 text-2xl font-extrabold text-primary-500 sm:text-3xl">Jste offline</h1>
+      <p class="mb-6 text-base leading-relaxed text-brew-300 sm:text-lg">Nelze se připojit k internetu, ale můžete si prohlédnout uložené informace o naší pivnici.</p>
+
+      <div class="my-8 rounded-lg border border-primary-500/20 bg-primary-500/10 p-6 text-left">
+        <h3 class="mb-2 text-base font-semibold text-primary-500">Dostupné offline:</h3>
+        <ul class="space-y-1 text-sm text-brew-200">
+          <li class="flex items-start"><span class="mr-2 font-bold text-green-500" aria-hidden="true">✓</span>Základní informace o pivnici</li>
+          <li class="flex items-start"><span class="mr-2 font-bold text-green-500" aria-hidden="true">✓</span>Poslední známá nabídka piv</li>
+          <li class="flex items-start"><span class="mr-2 font-bold text-green-500" aria-hidden="true">✓</span>Kontaktní údaje a otevírací doba</li>
+          <li class="flex items-start"><span class="mr-2 font-bold text-green-500" aria-hidden="true">✓</span>Fotogalerie interiéru a jídla</li>
+          <li class="flex items-start"><span class="mr-2 font-bold text-green-500" aria-hidden="true">✓</span>Informace o salonku</li>
+        </ul>
+      </div>
+
+      <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-600 focus:outline-hidden focus:ring-4 focus:ring-primary-300/40" onclick="window.location.reload()">
+        🔄 Zkusit znovu
+      </button>
+
+      <div class="mt-8 border-t border-white/10 pt-8">
+        <h3 class="mb-4 text-base font-semibold text-primary-500">Kontakt:</h3>
+        <p class="leading-relaxed text-brew-300">
+          📍 Vrchlického sad 1893/3, Brno<br>
+          📞 Bar: <a href="tel:+420776140840" class="font-semibold text-primary-500 hover:underline">776 140 840</a><br>
+          📞 Provoz: <a href="tel:+420777935052" class="font-semibold text-primary-500 hover:underline">777 935 052</a><br>
+          🕐 Denně 16:00–24:00
+        </p>
+      </div>
     </div>
+  </main>
 
-    <button class="retry-btn" onclick="window.location.reload()">
-      🔄 Zkusit znovu
-    </button>
-
-    <div class="contact-info">
-      <h3 style="color: #f08c0f; margin-bottom: 1rem;">Kontakt:</h3>
-      <p>
-        📍 Vrchlického sad 1893/3, Brno<br>
-        📞 Bar: <a href="tel:+420776140840">776 140 840</a><br>
-        📞 Provoz: <a href="tel:+420777935052">777 935 052</a><br>
-        🕐 Denně 16:00–24:00
-      </p>
+  <footer class="border-t border-brew-800/30 p-4 sm:p-6">
+    <div class="mx-auto max-w-screen-xl text-center text-sm text-brew-700 sm:text-left">
+      &copy; Pivnice U Tygra
     </div>
-  </div>
+  </footer>
 
   <script>
     // Check for network connectivity

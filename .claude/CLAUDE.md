@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Static website for Pivnice U Tygra, a Czech pub in Brno. Built with Zola (Rust-based SSG), Alpine.js for interactivity, and Tailwind CSS via CDN. Single-page application with live beer menu pulled from Google Sheets CSV export.
+Static website for Pivnice U Tygra, a Czech pub in Brno. Built with Zola (Rust-based SSG), Alpine.js for interactivity, and Tailwind CSS v4 with the Flowbite plugin, built to `static/css/tailwind.css`. Single-page application with live beer menu pulled from Google Sheets CSV export.
 
 Primary language is Czech (cs) with proper diacritics. All UI text, menu items, and business content are in Czech.
 
@@ -28,7 +28,10 @@ make test-links-data      # Google Sheets CSV data validation
 make test-links-offline   # Internal checks only (no network)
 ```
 
-Requires Zola v0.22.1. No npm/node — Tailwind, Alpine.js, and Flowbite are loaded via CDN.
+Requires Zola v0.22.1. Alpine.js is loaded via CDN. Tailwind + Flowbite are built ahead of time from
+`styles/tailwind.css` into `static/css/tailwind.css` (committed, so `zola build` needs no Node):
+after changing classes in templates or `static/js`, run `make css` (or `npm ci && npm run build:css`)
+and commit the regenerated file.
 
 ## Architecture
 
@@ -79,7 +82,7 @@ When adding a new brewery, update both `breweryUrls` and `breweryIcons` objects 
 
 ### Styling
 
-Custom Tailwind theme defined inline in `base.html` with two palettes:
+Tailwind theme defined in `styles/tailwind.css` (`@theme`) with two palettes; `primary` aliases `tiger`:
 - **tiger**: orange shades (`tiger-400`, `tiger-500`, etc.) — primary accent, base #f08c0f
 - **brew**: brown shades (`brew-300`, `brew-500`, `brew-950`, etc.) — backgrounds/text, base #958757
 

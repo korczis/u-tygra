@@ -1,0 +1,79 @@
+/*
+ * Tailwind v4 entry for Pivnice U Tygra, built with the Flowbite plugin.
+ * Build: npm run build:css  ->  static/css/tailwind.css (committed, so `zola build` needs no Node).
+ * Replaces the Tailwind Play CDN and the CDN copy of flowbite.min.css.
+ */
+@import "tailwindcss";
+@plugin "flowbite/plugin";
+
+@source "../node_modules/flowbite";
+@source "../templates";
+@source "../content";
+@source "../static/js";
+/* Built at runtime in index.html: 'text-' + breweryIconColor(...) + '-400' */
+@source inline("text-{yellow,orange,blue,purple,green}-400");
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Brand accent: the Pro `primary` role is the tiger orange. */
+  --color-tiger-50: #fef9ee;
+  --color-tiger-100: #fdf0d3;
+  --color-tiger-200: #fadda5;
+  --color-tiger-300: #f7c46d;
+  --color-tiger-400: #f3a533;
+  --color-tiger-500: #f08c0f;
+  --color-tiger-600: #e17209;
+  --color-tiger-700: #bb5509;
+  --color-tiger-800: #95430e;
+  --color-tiger-900: #79380f;
+  --color-tiger-950: #411b05;
+
+  --color-primary-50: #fef9ee;
+  --color-primary-100: #fdf0d3;
+  --color-primary-200: #fadda5;
+  --color-primary-300: #f7c46d;
+  --color-primary-400: #f3a533;
+  --color-primary-500: #f08c0f;
+  --color-primary-600: #e17209;
+  --color-primary-700: #bb5509;
+  --color-primary-800: #95430e;
+  --color-primary-900: #79380f;
+  --color-primary-950: #411b05;
+
+  /* Dark brew surfaces of the pub's brand. */
+  --color-brew-50: #f6f5f0;
+  --color-brew-100: #e8e5d8;
+  --color-brew-200: #d3cdb4;
+  --color-brew-300: #b9af89;
+  --color-brew-400: #a49766;
+  --color-brew-500: #958757;
+  --color-brew-600: #806e4a;
+  --color-brew-700: #68573d;
+  --color-brew-800: #584936;
+  --color-brew-900: #4d4031;
+  --color-brew-950: #2b2219;
+}
+
+/* Tailwind v3 defaults the existing markup was written against. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

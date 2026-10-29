@@ -35,12 +35,13 @@ window.FIREBASE_CONFIG = {
 <!-- ═══════════════════════════════════════════════════════ -->
 <!-- Navigation                                             -->
 <!-- ═══════════════════════════════════════════════════════ -->
-<nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" role="navigation" aria-label="Hlavní navigace"
-     :class="scrolled ? 'bg-brew-950/95 backdrop-blur-xl shadow-2xl shadow-black/30' : 'bg-transparent'"
+<header class="fixed top-0 inset-x-0 z-50">
+<nav class="px-4 lg:px-6 border-b transition-all duration-300" role="navigation" aria-label="Hlavní navigace"
+     :class="scrolled ? 'bg-brew-950/95 backdrop-blur-xl border-brew-800/40 shadow-2xl shadow-black/30' : 'bg-transparent border-transparent'"
      @scroll.window="scrolled = (window.scrollY > 60)">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-16 lg:h-20">
-      <a href="#home" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-tiger-400 focus:ring-offset-2 focus:ring-offset-brew-950 rounded-lg p-2" aria-label="Domů - Pivnice U Tygra">
+  <div>
+    <div class="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl h-16 lg:h-20">
+      <a href="#home" class="flex items-center gap-3 group focus:outline-hidden focus:ring-2 focus:ring-tiger-400 focus:ring-offset-2 focus:ring-offset-brew-950 rounded-lg p-2" aria-label="Domů - Pivnice U Tygra">
         <img src="{{ get_url(path='img/logo.svg') }}" alt="" class="w-8 h-8 opacity-90 group-hover:opacity-100 transition-opacity" role="presentation">
         <div class="leading-tight">
           <span class="text-base font-bold text-white tracking-wide">U Tygra</span>
@@ -49,25 +50,28 @@ window.FIREBASE_CONFIG = {
       </a>
 
       <!-- Desktop -->
-      <div class="hidden md:flex items-center gap-1">
+      <ul class="hidden md:flex md:flex-row items-center font-medium md:space-x-1">
         <template x-for="item in navItems.filter(i => !i.hideNav)" :key="item.href">
-          <a :href="item.href"
-             @click="!item.external && onNavClick(item.id)"
-             :aria-current="activeSection === item.id ? 'page' : false"
-             class="relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:text-tiger-400"
-             :class="activeSection === item.id ? 'text-tiger-400' : 'text-brew-300'">
-            <span x-text="item.label"></span>
-            <span x-show="!item.external" class="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-tiger-500 rounded-full transition-all duration-300"
-                  :class="activeSection === item.id ? 'w-6' : 'w-0'"></span>
-          </a>
+          <li>
+            <a :href="item.href"
+               @click="!item.external && onNavClick(item.id)"
+               :aria-current="activeSection === item.id ? 'page' : false"
+               class="relative block px-4 py-2 rounded-lg text-sm transition-all duration-200 hover:text-primary-400"
+               :class="activeSection === item.id ? 'text-primary-400' : 'text-brew-300'">
+              <span x-text="item.label"></span>
+              <span x-show="!item.external" class="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-primary-500 rounded-full transition-all duration-300"
+                    :class="activeSection === item.id ? 'w-6' : 'w-0'"></span>
+            </a>
+          </li>
         </template>
-      </div>
+      </ul>
 
       <!-- Mobile toggle -->
-      <button class="md:hidden p-3 rounded-lg text-brew-300 hover:text-tiger-400 hover:bg-white/5 transition-all focus:ring-2 focus:ring-tiger-500 focus:outline-none"
+      <button type="button" class="inline-flex items-center p-2 ml-1 text-sm md:hidden rounded-lg text-brew-300 hover:text-primary-400 hover:bg-white/5 transition-all focus:outline-hidden focus:ring-2 focus:ring-primary-500"
               @click="mobileMenu = !mobileMenu" aria-label="Menu"
               :aria-expanded="mobileMenu.toString()" aria-controls="mobile-menu">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <span class="sr-only">Otevřít hlavní menu</span>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path x-show="!mobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
           <path x-show="mobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
         </svg>
@@ -79,7 +83,7 @@ window.FIREBASE_CONFIG = {
   <div id="mobile-menu" x-show="mobileMenu" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2"
        x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150"
        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-2"
-       class="md:hidden bg-brew-950/98 backdrop-blur-2xl border-t border-brew-800/30"
+       class="md:hidden -mx-4 bg-brew-950/98 backdrop-blur-2xl border-t border-brew-800/40"
        x-data="{ openGroup: null }">
     <div class="px-4 py-4 space-y-1">
 
@@ -150,6 +154,7 @@ window.FIREBASE_CONFIG = {
     </div>
   </div>
 </nav>
+</header>
 
 <!-- ═══════════════════════════════════════════════════════ -->
 <!-- Hero                                                   -->
@@ -201,11 +206,11 @@ window.FIREBASE_CONFIG = {
     <!-- CTAs -->
     <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
       <a href="#na-cepu"
-         class="px-7 py-3 bg-tiger-500 hover:bg-tiger-600 text-white font-semibold text-sm rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/15 hover:shadow-tiger-500/30 focus:outline-none focus:ring-2 focus:ring-tiger-400 focus:ring-offset-2 focus:ring-offset-brew-950">
+         class="px-7 py-3 bg-tiger-500 hover:bg-tiger-600 text-white font-semibold text-sm rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/15 hover:shadow-tiger-500/30 focus:outline-hidden focus:ring-2 focus:ring-tiger-400 focus:ring-offset-2 focus:ring-offset-brew-950">
         Na čepu
       </a>
       <a href="#kontakt"
-         class="px-7 py-3 text-brew-300 hover:text-white font-semibold text-sm rounded-lg transition-all duration-200 border border-brew-700 hover:border-brew-500 focus:outline-none focus:ring-2 focus:ring-brew-500 focus:ring-offset-2 focus:ring-offset-brew-950">
+         class="px-7 py-3 text-brew-300 hover:text-white font-semibold text-sm rounded-lg transition-all duration-200 border border-brew-700 hover:border-brew-500 focus:outline-hidden focus:ring-2 focus:ring-brew-500 focus:ring-offset-2 focus:ring-offset-brew-950">
         Kontakt
       </a>
     </div>
@@ -411,13 +416,13 @@ window.FIREBASE_CONFIG = {
       <!-- View toggle -->
       <div class="flex items-center gap-1 glass rounded-lg p-1">
         <button @click="onBeerViewToggle('list')"
-                class="p-2.5 rounded transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
+                class="p-2.5 rounded-sm transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
                 :class="beerView === 'list' ? 'bg-tiger-500/20 text-tiger-400' : 'text-brew-500 hover:text-brew-300'"
                 aria-label="Seznam" title="Řádkový seznam">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <button @click="onBeerViewToggle('grid')"
-                class="p-2.5 rounded transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
+                class="p-2.5 rounded-sm transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
                 :class="beerView === 'grid' ? 'bg-tiger-500/20 text-tiger-400' : 'text-brew-500 hover:text-brew-300'"
                 aria-label="Dlaždice" title="Dlaždice">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
@@ -487,7 +492,7 @@ window.FIREBASE_CONFIG = {
           <div class="col-span-2 hidden sm:block">
             <a x-show="beer['styl']" :href="'#styl-' + slugify(beer['styl'])"
                @click.stop="onStyleFilterClick(slugify(beer['styl']))"
-               class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
+               class="inline-block px-2 py-0.5 rounded-sm text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
                x-text="beer['styl'] || ''"></a>
           </div>
           <div class="col-span-1 text-center hidden sm:block">
@@ -522,7 +527,7 @@ window.FIREBASE_CONFIG = {
                 <span x-text="beer['pivovar']"></span>
               </span>
               <a x-show="beer['styl']" :href="'#styl-' + slugify(beer['styl'])"
-                 class="px-1.5 py-0.5 rounded bg-tiger-500/10 text-tiger-300" x-text="beer['styl']"></a>
+                 class="px-1.5 py-0.5 rounded-sm bg-tiger-500/10 text-tiger-300" x-text="beer['styl']"></a>
               <span x-show="beer['abv']"><a href="{{ get_url(path='glosar') }}#abv" class="hover:text-tiger-400" x-text="beer['abv']"></a></span>
               <span x-show="beer['ibu']"><a href="{{ get_url(path='glosar') }}#ibu" class="hover:text-tiger-400" x-text="beer['ibu'] + ' IBU'"></a></span>
             </div>
@@ -564,7 +569,7 @@ window.FIREBASE_CONFIG = {
             <div class="flex items-center flex-wrap gap-2 pt-2 border-t border-brew-700/30">
               <a x-show="beer['styl']" :href="'#styl-' + slugify(beer['styl'])"
                  @click.stop="onStyleFilterClick(slugify(beer['styl']))"
-                 class="px-2 py-0.5 rounded text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
+                 class="px-2 py-0.5 rounded-sm text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
                  x-text="beer['styl'] || ''"></a>
               <a x-show="beer['abv']" href="{{ get_url(path='glosar') }}#abv"
                  class="text-brew-300 text-xs font-mono hover:text-tiger-400 transition-colors"
@@ -648,8 +653,8 @@ window.FIREBASE_CONFIG = {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <template x-for="n in 6" :key="n">
             <div class="glass rounded-xl p-5 animate-pulse">
-              <div class="h-4 w-3/4 bg-brew-800/50 rounded mb-2"></div>
-              <div class="h-3 w-1/2 bg-brew-800/30 rounded"></div>
+              <div class="h-4 w-3/4 bg-brew-800/50 rounded-sm mb-2"></div>
+              <div class="h-3 w-1/2 bg-brew-800/30 rounded-sm"></div>
             </div>
           </template>
         </div>
@@ -897,13 +902,13 @@ window.FIREBASE_CONFIG = {
 
     <!-- Flowbite Gallery grid with lightbox -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-      <button @click="openLightbox(0)" class="relative aspect-square rounded-lg overflow-hidden group sm:col-span-2 sm:row-span-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-tiger-500 focus:ring-offset-2 focus:ring-offset-brew-950" aria-label="Hlavní místnost — otevřít v galerii">
+      <button @click="openLightbox(0)" class="relative aspect-square rounded-lg overflow-hidden group sm:col-span-2 sm:row-span-2 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-tiger-500 focus:ring-offset-2 focus:ring-offset-brew-950" aria-label="Hlavní místnost — otevřít v galerii">
         <img src="{{ get_url(path='img/gallery/interior-main.jpg') }}" alt="Hlavní místnost" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
         <div class="absolute inset-0 bg-gradient-to-t from-brew-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
         <span class="absolute bottom-3 left-3 text-white text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity">Hlavní místnost</span>
       </button>
       <template x-for="(item, idx) in galleryItems.slice(1)" :key="idx">
-        <button @click="openLightbox(idx + 1)" class="relative aspect-square rounded-lg overflow-hidden group cursor-pointer focus:outline-none focus:ring-2 focus:ring-tiger-500 focus:ring-offset-2 focus:ring-offset-brew-950" :aria-label="item.alt + ' — otevřít v galerii'">
+        <button @click="openLightbox(idx + 1)" class="relative aspect-square rounded-lg overflow-hidden group cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-tiger-500 focus:ring-offset-2 focus:ring-offset-brew-950" :aria-label="item.alt + ' — otevřít v galerii'">
           <img :src="item.src" :alt="item.alt" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
           <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
         </button>
@@ -918,21 +923,21 @@ window.FIREBASE_CONFIG = {
          tabindex="-1" @click.self="closeLightbox()"
          x-trap.noscroll="lightboxOpen"
          x-init="$watch('lightboxOpen', v => v && $nextTick(() => $el.focus()))">
-      <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" @click="closeLightbox()"></div>
+      <div class="absolute inset-0 bg-black/90 backdrop-blur-xs" @click="closeLightbox()"></div>
       <div class="relative z-10 max-w-5xl w-full mx-4">
         <img :src="galleryItems[lightboxIdx]?.src" :alt="galleryItems[lightboxIdx]?.alt"
              class="max-h-[85vh] w-auto mx-auto rounded-lg shadow-2xl object-contain">
         <p id="lightbox-caption" class="text-center text-brew-300 text-sm mt-3 font-medium" x-text="galleryItems[lightboxIdx]?.alt"></p>
         <p class="text-center text-brew-600 text-xs mt-1" x-text="(lightboxIdx + 1) + ' / ' + galleryItems.length"></p>
       </div>
-      <button @click="closeLightbox()" class="absolute top-4 right-4 z-20 p-2 text-brew-400 hover:text-white bg-black/50 hover:bg-black/70 rounded-lg transition-colors focus:ring-2 focus:ring-tiger-500 focus:outline-none" aria-label="Zavřít galerii">
+      <button @click="closeLightbox()" class="absolute top-4 right-4 z-20 p-2 text-brew-400 hover:text-white bg-black/50 hover:bg-black/70 rounded-lg transition-colors focus:ring-2 focus:ring-tiger-500 focus:outline-hidden" aria-label="Zavřít galerii">
         <svg class="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         <span class="sr-only">Zavřít</span>
       </button>
-      <button @click="prevImage()" class="absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 z-20 p-3 text-brew-400 hover:text-white bg-black/50 hover:bg-black/70 rounded-full transition-colors focus:ring-2 focus:ring-tiger-500 focus:outline-none" aria-label="Předchozí fotka">
+      <button @click="prevImage()" class="absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 z-20 p-3 text-brew-400 hover:text-white bg-black/50 hover:bg-black/70 rounded-full transition-colors focus:ring-2 focus:ring-tiger-500 focus:outline-hidden" aria-label="Předchozí fotka">
         <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <button @click="nextImage()" class="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 z-20 p-3 text-brew-400 hover:text-white bg-black/50 hover:bg-black/70 rounded-full transition-colors focus:ring-2 focus:ring-tiger-500 focus:outline-none" aria-label="Další fotka">
+      <button @click="nextImage()" class="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 z-20 p-3 text-brew-400 hover:text-white bg-black/50 hover:bg-black/70 rounded-full transition-colors focus:ring-2 focus:ring-tiger-500 focus:outline-hidden" aria-label="Další fotka">
         <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>

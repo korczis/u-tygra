@@ -4,12 +4,13 @@
  * AIAD Alpha Squad PWA Core
  */
 
-const CACHE_NAME = 'u-tygra-v9.0.0';
+const CACHE_NAME = 'u-tygra-v9.1.0';
 const RUNTIME_CACHE = 'runtime-v9';
 
 // Static assets to cache - use relative paths for subdirectory deployments
 const STATIC_ASSETS = [
   './',
+  './css/tailwind.css',
   './css/style.css',
   './js/app.js',
   './js/performance.js',

@@ -21,7 +21,7 @@
 
 ### Why This Doctrine Exists
 
-The project currently loads Flowbite 2.5.2 (~136kB) but uses zero Flowbite components. This violates NWB ("adopt fully or not at all"). Either we use Flowbite as our design system or we remove it.
+The project once loaded Flowbite 2.5.2 (~136kB) from a CDN but used zero Flowbite components. This violates NWB ("adopt fully or not at all"). Either we use Flowbite as our design system or we remove it.
 
 Decision: **USE IT**. Flowbite provides:
 - Accessible components (ARIA attributes, keyboard navigation)
@@ -111,11 +111,11 @@ requirements:
 ```yaml
 rule: optimized_flowbite_loading
 enforcement: HARD
-version: "2.5.2" # Pinned, upgrade to 4.x when Tailwind v4 CDN stable
+version: "^4.0.2" # npm devDependency, built with Tailwind v4 (`@plugin "flowbite/plugin"`)
 loading:
-  css: "In <head>, not deferred (prevent FOUC)"
-  js: "DO NOT LOAD (Alpine handles all interactivity)"
-cdn: "https://cdn.jsdelivr.net/npm/flowbite@2.5.2"
+  css: "static/css/tailwind.css, built from styles/tailwind.css, linked in <head> (no FOUC)"
+  js: "DO NOT LOAD (Alpine handles all interactivity; no data-* Flowbite attributes)"
+build: "npm run build:css (make css); no Tailwind Play CDN, no CDN copy of flowbite.min.css"
 ```
 
 ### 5. LLM INTEGRATION

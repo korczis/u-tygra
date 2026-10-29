@@ -55,7 +55,7 @@
         </div>
         <p class="text-brew-400 text-sm leading-relaxed line-clamp-2">{{ page.description | default(value="") }}</p>
         {% if page.extra.category is defined %}
-        <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded bg-brew-800/50 text-brew-500 capitalize">
+        <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded-sm bg-brew-800/50 text-brew-500 capitalize">
           {% if page.extra.category == "zaklady" %}Základy{% elif page.extra.category == "suroviny" %}Suroviny{% elif page.extra.category == "vyroba" %}Výroba{% elif page.extra.category == "servirovani" %}Servírování{% elif page.extra.category == "styly" %}Styly{% elif page.extra.category == "chmely" %}Chmely{% elif page.extra.category == "kultura" %}Kultura{% endif %}
         </span>
         {% endif %}

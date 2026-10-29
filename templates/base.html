@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
   <!-- Security Headers -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' cdn.tailwindcss.com cdn.jsdelivr.net www.googletagmanager.com www.gstatic.com apis.google.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com cdn.tailwindcss.com cdn.jsdelivr.net; font-src 'self' fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' docs.google.com *.googleusercontent.com region1.google-analytics.com www.google-analytics.com www.google.com www.googletagmanager.com *.firebaseio.com *.googleapis.com www.gstatic.com; frame-src 'self' www.google.com *.google.com *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' cdn.jsdelivr.net www.googletagmanager.com www.gstatic.com apis.google.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com; font-src 'self' fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' docs.google.com *.googleusercontent.com region1.google-analytics.com www.google-analytics.com www.google.com www.googletagmanager.com *.firebaseio.com *.googleapis.com www.gstatic.com; frame-src 'self' www.google.com *.google.com *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <!-- X-Frame-Options removed: only works as HTTP header, not meta tag -->
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
@@ -230,7 +230,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://docs.google.com">
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
@@ -281,43 +280,8 @@
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&subset=latin,latin-ext&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&subset=latin,latin-ext&display=swap" rel="stylesheet"></noscript>
 
-  <!-- Tailwind CSS via CDN - Deferred -->
-  <script>
-    // Defer Tailwind loading after critical render
-    document.addEventListener('DOMContentLoaded', function() {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.tailwindcss.com';
-      script.onload = function() {
-        tailwind.config = {
-          darkMode: 'class',
-          theme: {
-            extend: {
-              colors: {
-                tiger: {
-                  50: '#fef9ee', 100: '#fdf0d3', 200: '#fadda5', 300: '#f7c46d',
-                  400: '#f3a533', 500: '#f08c0f', 600: '#e17209', 700: '#bb5509',
-                  800: '#95430e', 900: '#79380f', 950: '#411b05',
-                },
-                brew: {
-                  50: '#f6f5f0', 100: '#e8e5d8', 200: '#d3cdb4', 300: '#b9af89',
-                  400: '#a49766', 500: '#958757', 600: '#806e4a', 700: '#68573d',
-                  800: '#584936', 900: '#4d4031', 950: '#2b2219',
-                },
-              },
-              fontFamily: {
-                display: ['Inter', 'system-ui', 'sans-serif'],
-                body: ['Inter', 'system-ui', 'sans-serif'],
-              },
-            },
-          },
-        };
-      };
-      document.head.appendChild(script);
-    });
-  </script>
-
-  <!-- Flowbite CSS - Synchronous in <head> per flowbite-first.doctrine.md (prevent FOUC) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css">
+  <!-- Tailwind + Flowbite, built from styles/tailwind.css (npm run build:css) -->
+  <link rel="stylesheet" href="{{ get_url(path='css/tailwind.css') }}">
 
   <!-- Custom Styles -->
   <link rel="stylesheet" href="{{ get_url(path='css/style.css') }}">
@@ -351,151 +315,152 @@
 
   <!-- Shared navbar -->
   {% block navbar %}
-  <nav class="fixed top-0 left-0 right-0 z-50 bg-brew-950 backdrop-blur-xl shadow-2xl shadow-black/30" role="navigation" aria-label="Hlavní navigace"
+  <header class="fixed top-0 inset-x-0 z-50">
+  <nav class="bg-brew-950 border-b border-brew-800/40 px-4 lg:px-6 shadow-2xl shadow-black/30" role="navigation" aria-label="Hlavní navigace"
        x-data="{ navOpen: false, openGroup: null }">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 lg:h-20">
-        <a href="{{ config.base_url | safe }}" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-tiger-400 focus:ring-offset-2 focus:ring-offset-brew-950 rounded-lg p-2" aria-label="Domů - Pivnice U Tygra">
-          <img src="{{ get_url(path='img/logo.svg') }}" alt="" class="w-8 h-8 opacity-90 group-hover:opacity-100 transition-opacity" role="presentation">
-          <div class="leading-tight">
-            <span class="text-base font-bold text-white tracking-wide">U Tygra</span>
-            <span class="hidden sm:block text-[10px] text-brew-500 tracking-[0.2em] uppercase font-medium">Pivnice Brno</span>
-          </div>
-        </a>
-        <!-- Desktop -->
-        <div class="hidden md:flex items-center gap-1">
-          <a href="{{ config.base_url | safe }}#aktuality" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Aktuality</a>
-          <a href="{{ config.base_url | safe }}#o-nas" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">O pivnici</a>
-          <a href="{{ config.base_url | safe }}#na-cepu" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Na čepu</a>
-          <a href="{{ config.base_url | safe }}#jidlo" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Menu</a>
-          <a href="{{ config.base_url | safe }}#salonek" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Salónek</a>
-          <a href="{{ config.base_url | safe }}#rezervace" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Rezervace</a>
-          <a href="{{ config.base_url | safe }}#galerie" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Galerie</a>
-          <a href="{{ get_url(path='glosar') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Glosář</a>
-          <a href="{{ config.base_url | safe }}#kontakt" class="px-4 py-2 rounded-lg text-sm font-medium text-brew-300 hover:text-tiger-400 transition-all duration-200">Kontakt</a>
-        </div>
-        <!-- Mobile toggle -->
-        <button class="md:hidden p-3 rounded-lg text-brew-300 hover:text-tiger-400 hover:bg-white/5 transition-all focus:ring-2 focus:ring-tiger-500 focus:outline-none"
-                @click="navOpen = !navOpen" aria-label="Menu"
+    <div class="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl h-16 lg:h-20">
+      <a href="{{ config.base_url | safe }}" class="flex items-center group rounded-lg p-2 focus:outline-hidden focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 focus:ring-offset-brew-950" aria-label="Domů - Pivnice U Tygra">
+        <img src="{{ get_url(path='img/logo.svg') }}" alt="" class="mr-3 h-8 w-8 opacity-90 group-hover:opacity-100 transition-opacity" role="presentation">
+        <span class="self-center leading-tight whitespace-nowrap">
+          <span class="block text-base font-bold text-white tracking-wide">U Tygra</span>
+          <span class="hidden sm:block text-[10px] text-brew-500 tracking-[0.2em] uppercase font-medium">Pivnice Brno</span>
+        </span>
+      </a>
+      <div class="flex items-center md:order-2">
+        <button type="button" class="inline-flex items-center p-2 ml-1 text-sm text-brew-300 rounded-lg md:hidden hover:bg-white/5 hover:text-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500"
+                @click="navOpen = !navOpen" aria-label="Menu" aria-controls="site-menu-mobile"
                 :aria-expanded="navOpen.toString()">
+          <span class="sr-only">Otevřít hlavní menu</span>
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path x-show="!navOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
             <path x-show="navOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
-    </div>
-    <!-- Mobile accordion menu -->
-    <div x-show="navOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2"
-         x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-2"
-         class="md:hidden bg-brew-950/98 backdrop-blur-2xl border-t border-brew-800/30">
-      <div class="px-4 py-4 space-y-1">
-        <!-- Úvod (accordion) -->
-        <div>
-          <button @click="openGroup = openGroup === 'uvod' ? null : 'uvod'"
-                  class="w-full flex items-center justify-between px-5 py-3 rounded-lg text-base font-medium transition-all text-brew-300 hover:text-tiger-400">
-            <span>Úvod</span>
-            <svg class="w-4 h-4 transition-transform duration-200" :class="openGroup === 'uvod' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </button>
-          <div x-show="openGroup === 'uvod'" x-transition class="pl-4 space-y-1">
-            <a href="{{ config.base_url | safe }}" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-sm font-medium text-brew-400 hover:text-tiger-400 transition-all">Domů</a>
-            <a href="{{ config.base_url | safe }}#aktuality" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-sm font-medium text-brew-400 hover:text-tiger-400 transition-all">Aktuality</a>
-            <a href="{{ config.base_url | safe }}#o-nas" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-sm font-medium text-brew-400 hover:text-tiger-400 transition-all">O pivnici</a>
-          </div>
-        </div>
-        <!-- Menu (accordion) -->
-        <div>
-          <button @click="openGroup = openGroup === 'menu' ? null : 'menu'"
-                  class="w-full flex items-center justify-between px-5 py-3 rounded-lg text-base font-medium transition-all text-brew-300 hover:text-tiger-400">
-            <span>Menu</span>
-            <svg class="w-4 h-4 transition-transform duration-200" :class="openGroup === 'menu' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </button>
-          <div x-show="openGroup === 'menu'" x-transition class="pl-4 space-y-1">
-            <a href="{{ config.base_url | safe }}#na-cepu" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-sm font-medium text-brew-400 hover:text-tiger-400 transition-all">Na čepu</a>
-            <a href="{{ config.base_url | safe }}#jidlo" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-sm font-medium text-brew-400 hover:text-tiger-400 transition-all">Jídelní lístek</a>
-          </div>
-        </div>
-        <!-- Direct links -->
-        <a href="{{ config.base_url | safe }}#salonek" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-base font-medium text-brew-300 hover:text-tiger-400 transition-all">Salónek</a>
-        <a href="{{ config.base_url | safe }}#rezervace" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-base font-medium text-brew-300 hover:text-tiger-400 transition-all">Rezervace</a>
-        <a href="{{ config.base_url | safe }}#kontakt" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-base font-medium text-brew-300 hover:text-tiger-400 transition-all">Kontakt</a>
-        <!-- Extras -->
-        <div class="border-t border-brew-800/30 pt-2 mt-2">
-          <a href="{{ config.base_url | safe }}#galerie" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-sm font-medium text-brew-500 hover:text-tiger-400 transition-all">Galerie</a>
-          <a href="{{ get_url(path='glosar') }}" @click="navOpen = false" class="block px-5 py-3 rounded-lg text-sm font-medium text-brew-500 hover:text-tiger-400 transition-all">Glosář</a>
-        </div>
+      <div class="hidden justify-between items-center w-full md:flex md:w-auto md:order-1">
+        <ul class="flex flex-col font-medium md:flex-row md:space-x-1 lg:space-x-2">
+          <li><a href="{{ config.base_url | safe }}#aktuality" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Aktuality</a></li>
+          <li><a href="{{ config.base_url | safe }}#o-nas" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">O pivnici</a></li>
+          <li><a href="{{ config.base_url | safe }}#na-cepu" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Na čepu</a></li>
+          <li><a href="{{ config.base_url | safe }}#jidlo" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Menu</a></li>
+          <li><a href="{{ config.base_url | safe }}#salonek" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Salónek</a></li>
+          <li><a href="{{ config.base_url | safe }}#rezervace" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Rezervace</a></li>
+          <li><a href="{{ config.base_url | safe }}#galerie" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Galerie</a></li>
+          <li><a href="{{ get_url(path='glosar') }}" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Glosář</a></li>
+          <li><a href="{{ config.base_url | safe }}#kontakt" class="block px-3 py-2 rounded-lg text-sm text-brew-300 hover:text-primary-400 transition-colors">Kontakt</a></li>
+        </ul>
       </div>
     </div>
+    <!-- Mobile menu (collapse), grouped -->
+    <div id="site-menu-mobile" x-show="navOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-2"
+         class="md:hidden -mx-4 bg-brew-950/98 backdrop-blur-2xl border-t border-brew-800/40">
+      <ul class="flex flex-col px-4 py-4 space-y-1 font-medium">
+        <li>
+          <button type="button" @click="openGroup = openGroup === 'uvod' ? null : 'uvod'" :aria-expanded="(openGroup === 'uvod').toString()"
+                  class="flex w-full items-center justify-between px-3 py-3 rounded-lg text-base text-brew-300 hover:bg-white/5 hover:text-primary-400">
+            <span>Úvod</span>
+            <svg class="w-4 h-4 transition-transform duration-200" :class="openGroup === 'uvod' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <ul x-show="openGroup === 'uvod'" x-transition class="py-1 pl-4 space-y-1">
+            <li><a href="{{ config.base_url | safe }}" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-sm text-brew-400 hover:bg-white/5 hover:text-primary-400">Domů</a></li>
+            <li><a href="{{ config.base_url | safe }}#aktuality" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-sm text-brew-400 hover:bg-white/5 hover:text-primary-400">Aktuality</a></li>
+            <li><a href="{{ config.base_url | safe }}#o-nas" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-sm text-brew-400 hover:bg-white/5 hover:text-primary-400">O pivnici</a></li>
+          </ul>
+        </li>
+        <li>
+          <button type="button" @click="openGroup = openGroup === 'menu' ? null : 'menu'" :aria-expanded="(openGroup === 'menu').toString()"
+                  class="flex w-full items-center justify-between px-3 py-3 rounded-lg text-base text-brew-300 hover:bg-white/5 hover:text-primary-400">
+            <span>Menu</span>
+            <svg class="w-4 h-4 transition-transform duration-200" :class="openGroup === 'menu' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <ul x-show="openGroup === 'menu'" x-transition class="py-1 pl-4 space-y-1">
+            <li><a href="{{ config.base_url | safe }}#na-cepu" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-sm text-brew-400 hover:bg-white/5 hover:text-primary-400">Na čepu</a></li>
+            <li><a href="{{ config.base_url | safe }}#jidlo" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-sm text-brew-400 hover:bg-white/5 hover:text-primary-400">Jídelní lístek</a></li>
+          </ul>
+        </li>
+        <li><a href="{{ config.base_url | safe }}#salonek" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-base text-brew-300 hover:bg-white/5 hover:text-primary-400">Salónek</a></li>
+        <li><a href="{{ config.base_url | safe }}#rezervace" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-base text-brew-300 hover:bg-white/5 hover:text-primary-400">Rezervace</a></li>
+        <li><a href="{{ config.base_url | safe }}#kontakt" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-base text-brew-300 hover:bg-white/5 hover:text-primary-400">Kontakt</a></li>
+        <li class="border-t border-brew-800/40 pt-2 mt-2">
+          <a href="{{ config.base_url | safe }}#galerie" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-sm text-brew-500 hover:bg-white/5 hover:text-primary-400">Galerie</a>
+          <a href="{{ get_url(path='glosar') }}" @click="navOpen = false" class="block px-3 py-3 rounded-lg text-sm text-brew-500 hover:bg-white/5 hover:text-primary-400">Glosář</a>
+        </li>
+      </ul>
+    </div>
   </nav>
+  </header>
   {% endblock %}
 
   {% block body %}{% endblock %}
 
   <!-- Shared footer -->
   {% block footer %}
-  <footer class="bg-brew-950 border-t border-brew-800/20 py-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
-        <div>
-          <div class="flex items-center gap-3 mb-4">
-            <img src="{{ get_url(path='img/logo.svg') }}" alt="U Tygra" class="w-8 h-8 opacity-80">
-            <div>
-              <span class="text-base font-bold text-tiger-400">{{ config.extra.business_name }}</span>
+  <footer class="p-4 sm:p-6 lg:py-12 bg-brew-950 border-t border-brew-800/30">
+    <div class="mx-auto w-full max-w-screen-xl">
+      <div class="md:flex md:justify-between">
+        <div class="mb-8 md:mb-0 md:max-w-xs">
+          <a href="{{ config.base_url | safe }}" class="flex items-center mb-4">
+            <img src="{{ get_url(path='img/logo.svg') }}" alt="U Tygra" class="mr-3 h-8 w-8 opacity-80">
+            <span class="leading-tight">
+              <span class="block text-base font-bold text-primary-400">{{ config.extra.business_name }}</span>
               <span class="block text-xs text-brew-600">{{ config.extra.tagline }}</span>
-            </div>
-          </div>
-          <p class="text-brew-500 text-sm leading-relaxed max-w-xs">
+            </span>
+          </a>
+          <p class="text-brew-500 text-sm leading-relaxed">
             Vaše oblíbená pivnice v srdci Brna, kousek od parku Lužánky.
           </p>
         </div>
-
-        <div>
-          <h4 class="text-white font-semibold mb-4 text-sm">Navigace</h4>
-          <div class="space-y-2">
-            <a href="{{ config.base_url | safe }}#aktuality" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Aktuality</a>
-            <a href="{{ config.base_url | safe }}#o-nas" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">O pivnici</a>
-            <a href="{{ config.base_url | safe }}#na-cepu" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Na čepu</a>
-            <a href="{{ config.base_url | safe }}#jidlo" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Menu</a>
-            <a href="{{ config.base_url | safe }}#salonek" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Salónek</a>
-            <a href="{{ config.base_url | safe }}#rezervace" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Rezervace</a>
-            <a href="{{ config.base_url | safe }}#galerie" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Galerie</a>
-            <a href="{{ get_url(path='glosar') }}" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Glosář</a>
-            <a href="{{ config.base_url | safe }}#kontakt" class="block text-brew-400 hover:text-tiger-400 transition-colors text-sm">Kontakt</a>
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-16">
+          <div>
+            <h4 class="mb-4 text-sm font-semibold text-white">Navigace</h4>
+            <ul class="space-y-2 text-sm text-brew-400">
+              <li><a href="{{ config.base_url | safe }}#aktuality" class="hover:text-primary-400 transition-colors">Aktuality</a></li>
+              <li><a href="{{ config.base_url | safe }}#o-nas" class="hover:text-primary-400 transition-colors">O pivnici</a></li>
+              <li><a href="{{ config.base_url | safe }}#na-cepu" class="hover:text-primary-400 transition-colors">Na čepu</a></li>
+              <li><a href="{{ config.base_url | safe }}#jidlo" class="hover:text-primary-400 transition-colors">Menu</a></li>
+              <li><a href="{{ config.base_url | safe }}#salonek" class="hover:text-primary-400 transition-colors">Salónek</a></li>
+              <li><a href="{{ config.base_url | safe }}#rezervace" class="hover:text-primary-400 transition-colors">Rezervace</a></li>
+              <li><a href="{{ config.base_url | safe }}#galerie" class="hover:text-primary-400 transition-colors">Galerie</a></li>
+              <li><a href="{{ get_url(path='glosar') }}" class="hover:text-primary-400 transition-colors">Glosář</a></li>
+              <li><a href="{{ config.base_url | safe }}#kontakt" class="hover:text-primary-400 transition-colors">Kontakt</a></li>
+            </ul>
           </div>
-        </div>
-
-        <div>
-          <h4 class="text-white font-semibold mb-4 text-sm">Provozovatel</h4>
-          <div class="space-y-1.5 text-sm text-brew-400">
-            <p>{{ config.extra.company }}</p>
-            <p>IČO: {{ config.extra.ico }}</p>
-            <p>{{ config.extra.bank }}</p>
-            <p>Účet: {{ config.extra.account }}</p>
+          <div>
+            <h4 class="mb-4 text-sm font-semibold text-white">Provozovatel</h4>
+            <ul class="space-y-1.5 text-sm text-brew-400">
+              <li>{{ config.extra.company }}</li>
+              <li>IČO: {{ config.extra.ico }}</li>
+              <li>{{ config.extra.bank }}</li>
+              <li>Účet: {{ config.extra.account }}</li>
+            </ul>
           </div>
         </div>
       </div>
-
-      <div class="pt-8 border-t border-brew-800/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="text-brew-700 text-sm">
+      <hr class="my-6 border-brew-800/30 sm:mx-auto lg:my-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <span class="text-sm text-brew-700">
           &copy; {{ now() | date(format="%Y") }} {{ config.extra.business_name }}
-        </p>
-        <div class="flex items-center gap-3 text-brew-800 text-xs">
-          <a href="{{ get_url(path='ochrana-udaju') }}" class="hover:text-tiger-400 transition-colors">Ochrana údajů</a>
-          <span class="w-1 h-1 rounded-full bg-brew-800"></span>
+        </span>
+        <div class="flex items-center gap-3 text-xs text-brew-800">
+          <a href="{{ get_url(path='ochrana-udaju') }}" class="hover:text-primary-400 transition-colors">Ochrana údajů</a>
+          <span class="w-1 h-1 rounded-full bg-brew-800" aria-hidden="true"></span>
           <span>Zola</span>
-          <span class="w-1 h-1 rounded-full bg-brew-800"></span>
+          <span class="w-1 h-1 rounded-full bg-brew-800" aria-hidden="true"></span>
           <span>Alpine.js</span>
-          <span class="w-1 h-1 rounded-full bg-brew-800"></span>
+          <span class="w-1 h-1 rounded-full bg-brew-800" aria-hidden="true"></span>
           <span>Tailwind</span>
+          <span class="w-1 h-1 rounded-full bg-brew-800" aria-hidden="true"></span>
+          <span>Flowbite</span>
         </div>
-        <div class="text-brew-700 text-xs">
-          S láskou vyrobil <a href="mailto:korczis@gmail.com" class="hover:text-tiger-400 transition-colors">korczis@gmail.com</a>
-        </div>
+        <span class="text-xs text-brew-700">
+          S láskou vyrobil <a href="mailto:korczis@gmail.com" class="hover:text-primary-400 transition-colors">korczis@gmail.com</a>
+        </span>
       </div>
     </div>
   </footer>

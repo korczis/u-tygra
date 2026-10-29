@@ -96,6 +96,11 @@ content-optimize: ## Optimize content for SEO and performance
 
 build: build-prod ## Build for production (default)
 
+css: ## Rebuild static/css/tailwind.css (Tailwind v4 + Flowbite plugin) after template class changes
+	@npm ci --no-audit --no-fund >/dev/null
+	@npm run --silent build:css
+	@echo "$(GREEN)✓$(NC) static/css/tailwind.css rebuilt"
+
 build-prod: ## Production build with optimization
 	@echo "$(BLUE)Building for production...$(NC)"
 	@$(MAKE) _ensure-dirs

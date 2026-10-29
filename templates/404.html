@@ -1,60 +1,43 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" class="h-full">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 - Stránka nenalezena | Pivnice U Tygra</title>
   <meta name="robots" content="noindex">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #2b2219;
-      color: #e8e5d8;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      text-align: center;
-      padding: 2rem;
-    }
-    .container { max-width: 480px; }
-    .code {
-      font-size: 8rem;
-      font-weight: 800;
-      color: #f08c0f;
-      line-height: 1;
-      margin-bottom: 1rem;
-    }
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-    }
-    p {
-      color: #b9af89;
-      margin-bottom: 2rem;
-      line-height: 1.6;
-    }
-    a {
-      display: inline-block;
-      padding: 0.75rem 2rem;
-      background: #f08c0f;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 0.5rem;
-      font-weight: 600;
-      transition: background 0.2s;
-    }
-    a:hover { background: #e17209; }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="{{ get_url(path='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ get_url(path='css/tailwind.css') }}">
 </head>
-<body>
-  <div class="container">
-    <div class="code">404</div>
-    <h1>Tato stránka neexistuje</h1>
-    <p>Možná jste se ztratili cestou do hospody. Nevadí, pivo na vás čeká na hlavní stránce.</p>
-    <a href="{{ config.base_url | default(value='/') }}">Zpět na hlavní stránku</a>
-  </div>
+<body class="flex min-h-full flex-col bg-brew-950 text-brew-100 font-body antialiased">
+  <header>
+    <nav class="border-b border-brew-800/40 px-4 lg:px-6 py-2.5" aria-label="Hlavní navigace">
+      <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between">
+        <a href="{{ config.base_url | default(value='/') | safe }}" class="flex items-center">
+          <img src="{{ get_url(path='img/logo.svg') }}" alt="" class="mr-3 h-8 w-8 opacity-90" role="presentation">
+          <span class="self-center whitespace-nowrap text-base font-bold tracking-wide text-white">U Tygra</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex flex-1 items-center">
+    <section class="w-full">
+      <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
+        <div class="mx-auto max-w-screen-sm text-center">
+          <h1 class="mb-4 text-7xl font-extrabold tracking-tight text-primary-500 lg:text-9xl">404</h1>
+          <p class="mb-4 text-3xl font-bold tracking-tight text-white md:text-4xl">Tato stránka neexistuje</p>
+          <p class="mb-4 text-lg text-brew-300">Možná jste se ztratili cestou do hospody. Nevadí, pivo na vás čeká na hlavní stránce.</p>
+          <a href="{{ config.base_url | default(value='/') | safe }}" class="my-4 inline-flex rounded-lg bg-primary-500 px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-primary-600 focus:outline-hidden focus:ring-4 focus:ring-primary-300/40">Zpět na hlavní stránku</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-brew-800/30 p-4 sm:p-6">
+    <div class="mx-auto flex max-w-screen-xl flex-col gap-2 text-sm text-brew-700 sm:flex-row sm:items-center sm:justify-between">
+      <span>&copy; {{ now() | date(format="%Y") }} {{ config.extra.business_name }}</span>
+      <a href="{{ get_url(path='ochrana-udaju') }}" class="hover:text-primary-400 transition-colors">Ochrana údajů</a>
+    </div>
+  </footer>
 </body>
 </html>

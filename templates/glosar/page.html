@@ -24,18 +24,24 @@
 <main class="pt-24 pb-16 min-h-screen">
   <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Breadcrumbs -->
-    <nav class="mb-8 text-sm text-brew-500 flex flex-wrap items-center gap-x-1" aria-label="Breadcrumb">
-      <a href="{{ config.base_url | safe }}" class="hover:text-tiger-400 transition-colors">Domů</a>
-      <span>/</span>
-      <a href="{{ get_url(path='glosar') }}" class="hover:text-tiger-400 transition-colors">Glosář</a>
-      <span>/</span>
-      <span class="text-brew-300 truncate min-w-0" aria-current="page">{{ page.title }}</span>
+    <nav class="flex mb-8 min-w-0" aria-label="Breadcrumb">
+      <ol class="inline-flex flex-wrap items-center gap-y-1 space-x-1 md:space-x-2 rtl:space-x-reverse min-w-0">
+        {% include "partials/breadcrumb-home.html" %}
+        <li class="inline-flex items-center">
+          {% include "partials/breadcrumb-chevron.html" %}
+          <a href="{{ get_url(path='glosar') }}" class="text-sm font-medium text-brew-400 hover:text-primary-400 transition-colors">Glosář</a>
+        </li>
+        <li class="inline-flex items-center min-w-0" aria-current="page">
+          {% include "partials/breadcrumb-chevron.html" %}
+          <span class="text-sm font-medium text-brew-300 truncate">{{ page.title }}</span>
+        </li>
+      </ol>
     </nav>
 
     <!-- Term header -->
     <div class="mb-8">
       {% if page.extra.category is defined %}
-      <span class="inline-block text-xs px-2.5 py-1 rounded bg-tiger-500/15 text-tiger-300 font-medium mb-3 capitalize">
+      <span class="inline-block text-xs px-2.5 py-1 rounded-sm bg-tiger-500/15 text-tiger-300 font-medium mb-3 capitalize">
         {% if page.extra.category == "zaklady" %}Základy{% elif page.extra.category == "suroviny" %}Suroviny{% elif page.extra.category == "vyroba" %}Výroba{% elif page.extra.category == "servirovani" %}Servírování{% elif page.extra.category == "styly" %}Styly{% elif page.extra.category == "chmely" %}Chmely{% elif page.extra.category == "kultura" %}Kultura{% endif %}
       </span>
       {% endif %}
