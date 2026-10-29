@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,6 +36,10 @@
 <meta name="theme-color" content="#0a0704">
 <link rel="icon" type="image/svg+xml" href="{{ get_url(path='img/logo.svg') }}">
 <link rel="apple-touch-icon" href="{{ get_url(path='img/apple-touch-icon.png') }}">
+
+<!-- Tailwind + Flowbite build (npm run build:css). It is layered, so the unlayered <style> below
+     still decides how the display looks; the build styles the Flowbite Pro shell. -->
+<link rel="stylesheet" href="{{ get_url(path='css/tailwind.css') }}">
 
 <!-- Schema.org -->
 <script type="application/ld+json">
@@ -97,6 +101,20 @@ body {
 }
 
 ::-webkit-scrollbar { display: none; }
+
+/* Tailwind's preflight sets line-height 1.5; the display's metrics were tuned on the default. */
+html, body { line-height: normal; }
+
+/* Flowbite Pro shell (partials/display-shell.html): always in the markup, hidden on the display
+   until staff open it (M key or ?shell=1). Unlayered, so it beats the layered Tailwind build and
+   still holds on TV browsers that drop that build entirely. */
+body:not(.shell-open) .display-shell { display: none !important; }
+/* The unlayered reset above would also zero the shell's Tailwind spacing; hand the shell back to
+   the layered build (revert-layer needs cascade layers, as the build itself does). */
+.display-shell, .display-shell * { margin: revert-layer; padding: revert-layer; }
+body.shell-open, body.shell-open * { cursor: auto !important; }
+/* Hold the anti-burn-in drift still while staff use the controls (they auto-hide in 60 s). */
+body.shell-open { animation-play-state: paused; }
 
 .announcement {
   padding: 1.5vh 3vw;
@@ -474,7 +492,9 @@ tbody tr:nth-child(odd) .td-num {
 }
 </style>
 </head>
-<body>
+<body class="bg-gray-50 dark:bg-gray-900">
+
+{% include "partials/display-shell.html" %}
 
 <div id="announcement" class="announcement" style="display:none"></div>
 
@@ -1558,6 +1578,11 @@ function onGlossaryReady(cb) {
   };
 })();
 </script>
+
+<!-- Flowbite JS for the shell's drawer, built from the npm dependency (npm run build:js). Loaded
+     after the display script, so a browser that cannot run it still shows the beer list. -->
+<script src="{{ config.base_url | safe }}/js/vendor/flowbite.min.js"></script>
+<script src="{{ config.base_url | safe }}/js/display-shell.js"></script>
 
 </body>
 </html>

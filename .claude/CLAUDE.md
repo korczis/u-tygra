@@ -31,7 +31,8 @@ make test-links-offline   # Internal checks only (no network)
 Requires Zola v0.22.1. Alpine.js is loaded via CDN. Tailwind + Flowbite are built ahead of time from
 `styles/tailwind.css` into `static/css/tailwind.css` (committed, so `zola build` needs no Node):
 after changing classes in templates or `static/js`, run `make css` (or `npm ci && npm run build:css`)
-and commit the regenerated file.
+and commit the regenerated file. `npm run build:js` (also run by `make css`) copies the Flowbite JS
+for the display shell into `static/js/vendor/`, committed the same way.
 
 ## Architecture
 
@@ -68,6 +69,10 @@ When adding a new brewery, update both `breweryUrls` and `breweryIcons` objects 
 ### URL Parameters
 
 - `?kiosk=1` — activates kiosk mode (full-screen beer board, auto-refresh every 2min, cursor hidden)
+- `?shell=1` on `/kiosk/` and `/vyveska/` — opens the Flowbite Pro shell (navbar + sidebar drawer,
+  `templates/partials/display-shell.html`). It is always in the markup and hidden on the display;
+  the M key toggles it, Escape or 60 s idle closes it (`static/js/display-shell.js`). These two
+  pages are Alpine-free and the only ones that load Flowbite JS (`static/js/vendor/flowbite.min.js`).
 
 ### Features
 

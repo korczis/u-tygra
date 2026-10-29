@@ -1,0 +1,82 @@
+{#-
+  Flowbite Pro shell for the full-screen displays (kiosk.html, vyveska.html): the Pro navbar and
+  the sidebar drawer, driven by Flowbite JS through its data attributes.
+
+  It is always in the markup and hidden on the display. The page's own unlayered stylesheet hides
+  .display-shell until <body> carries .shell-open, so a TV that cannot parse Tailwind v4's
+  cascade layers still shows only the beer list. Staff open it with the M key or ?shell=1;
+  display-shell.js closes it with M, Escape, the close button, or after 60 s without input.
+-#}
+{%- set on_kiosk = page.path == "/kiosk/" -%}
+<nav id="display-navbar" aria-label="Ovládání displeje"
+     class="display-shell fixed top-0 z-50 w-full font-sans bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+  <div class="px-3 py-3 lg:px-5 lg:pl-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center justify-start">
+        <button type="button" data-drawer-target="display-sidebar" data-drawer-toggle="display-sidebar"
+                aria-controls="display-sidebar"
+                class="mr-2 rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:bg-gray-100 focus:ring-2 focus:ring-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:bg-gray-700 dark:focus:ring-gray-700">
+          <svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="sr-only">Otevřít menu displeje</span>
+        </button>
+        <a href="{{ get_url(path='/') }}" class="mr-4 flex items-center">
+          <img src="{{ get_url(path='img/logo.svg') }}" class="mr-3 h-8 w-8" alt="">
+          <span class="self-center whitespace-nowrap text-xl font-semibold text-gray-900 dark:text-white">U Tygra</span>
+        </a>
+        <span class="hidden text-sm font-medium text-gray-500 sm:inline dark:text-gray-400">
+          {%- if on_kiosk %}Displej: nápojový lístek{% else %}Displej: vývěska{% endif -%}
+        </span>
+      </div>
+      <div class="flex items-center">
+        <span class="mr-3 hidden text-sm text-gray-500 md:inline dark:text-gray-400">Klávesa M skryje ovládání</span>
+        <button type="button" id="display-shell-close"
+                class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:ring-4 focus:ring-gray-300 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-600">
+          <svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="sr-only">Skrýt ovládání displeje</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<aside id="display-sidebar" aria-label="Sidebar" tabindex="-1"
+       class="display-shell fixed top-0 left-0 z-40 h-screen w-64 font-sans -translate-x-full pt-16 transition-transform bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+  <div class="h-full overflow-y-auto bg-white px-3 py-5 dark:bg-gray-800">
+    <ul class="space-y-2">
+      <li>
+        <a href="{{ get_url(path='kiosk/') }}"{% if on_kiosk %} aria-current="page"{% endif %}
+           class="group flex items-center rounded-lg p-2 text-base font-medium text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700{% if on_kiosk %} bg-gray-100 dark:bg-gray-700{% endif %}">
+          <svg aria-hidden="true" class="h-6 w-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="ml-3">Nápojový lístek</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ get_url(path='vyveska/') }}"{% if not on_kiosk %} aria-current="page"{% endif %}
+           class="group flex items-center rounded-lg p-2 text-base font-medium text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700{% if not on_kiosk %} bg-gray-100 dark:bg-gray-700{% endif %}">
+          <svg aria-hidden="true" class="h-6 w-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+            <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="ml-3">Vývěska</span>
+        </a>
+      </li>
+    </ul>
+    <ul class="mt-5 space-y-2 border-t border-gray-200 pt-5 dark:border-gray-700">
+      <li>
+        <a href="{{ get_url(path='/') }}"
+           class="group flex items-center rounded-lg p-2 text-base font-medium text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
+          <svg aria-hidden="true" class="h-6 w-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+          </svg>
+          <span class="ml-3">Web hospody</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</aside>
