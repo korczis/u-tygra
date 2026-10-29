@@ -37,7 +37,7 @@
    - No English-only user-facing strings in templates
 
 3. **FF Compliance**
-   - No `flowbite.min.js` import (CSS only)
+   - No `flowbite.min.js` import outside the Alpine-free displays (kiosk, vyveska)
 
 ### Layer 2: Build-Time (Zola + Make)
 

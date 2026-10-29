@@ -34,11 +34,21 @@ fi
 echo "[3/5] Doctrine enforcement..."
 STAGED_HTML=$(git diff --cached --name-only --diff-filter=ACM -- '*.html' 2>/dev/null || true)
 if [ -n "$STAGED_HTML" ]; then
-  # FF doctrine: No Flowbite JS import (CSS only)
+  # FF doctrine: Flowbite JS and Alpine.js never share a page (both manage interactive state).
+  # Alpine pages stay CSS-only. The Alpine-free full-screen displays (kiosk, vyveska) load the
+  # built Flowbite JS for their Pro shell drawer, and must stay Alpine-free to keep doing so.
   FLOWBITE_JS=$(echo "$STAGED_HTML" | xargs grep -l "flowbite\.min\.js\|flowbite\.js" 2>/dev/null || true)
-  if [ -n "$FLOWBITE_JS" ]; then
-    echo "  ERROR [FF doctrine]: Flowbite JS import detected (CSS only allowed):"
-    echo "$FLOWBITE_JS"
+  FF_BAD=""
+  for f in $FLOWBITE_JS; do
+    case "$f" in
+      templates/kiosk.html|templates/vyveska.html)
+        if grep -qi "alpinejs\|x-data" "$f"; then FF_BAD="$FF_BAD $f(loads Alpine too)"; fi ;;
+      *) FF_BAD="$FF_BAD $f" ;;
+    esac
+  done
+  if [ -n "$FF_BAD" ]; then
+    echo "  ERROR [FF doctrine]: Flowbite JS import outside the Alpine-free displays:"
+    echo "$FF_BAD"
     exit 1
   fi
   echo "  Flowbite First: PASS"

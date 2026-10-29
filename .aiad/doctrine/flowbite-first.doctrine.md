@@ -42,11 +42,16 @@ pattern:
   structure: "Flowbite HTML markup (semantic, accessible)"
   styling: "Flowbite + Tailwind utility classes"
   behavior: "Alpine.js x-data, x-show, x-on, x-for"
-  NOT_used: "flowbite.min.js (redundant with Alpine)"
+  NOT_used: "flowbite.min.js on any page that runs Alpine (redundant with Alpine)"
+  exception: >
+    The Alpine-free full-screen displays (templates/kiosk.html, templates/vyveska.html) carry the
+    Flowbite Pro shell (navbar + sidebar drawer, templates/partials/display-shell.html) and load
+    the built static/js/vendor/flowbite.min.js to drive its drawer through data-drawer-*.
+    They must stay Alpine-free to keep that exception.
 rationale: >
   Flowbite JS and Alpine.js both manage interactive state.
-  Using both creates conflicts. Alpine is our runtime.
-  Flowbite is our design system (CSS + HTML patterns only).
+  Using both on one page creates conflicts. Alpine is our runtime wherever it runs.
+  Flowbite is our design system (CSS + HTML patterns), plus its JS on the Alpine-free displays.
 ```
 
 ### 2. COMPONENT MAPPING
@@ -114,8 +119,8 @@ enforcement: HARD
 version: "^4.0.2" # npm devDependency, built with Tailwind v4 (`@plugin "flowbite/plugin"`)
 loading:
   css: "static/css/tailwind.css, built from styles/tailwind.css, linked in <head> (no FOUC)"
-  js: "DO NOT LOAD (Alpine handles all interactivity; no data-* Flowbite attributes)"
-build: "npm run build:css (make css); no Tailwind Play CDN, no CDN copy of flowbite.min.css"
+  js: "DO NOT LOAD on Alpine pages (Alpine handles their interactivity; no data-* Flowbite attributes there). The Alpine-free displays load static/js/vendor/flowbite.min.js after their own script."
+build: "npm run build:css and npm run build:js (make css); no Tailwind Play CDN, no CDN copy of flowbite.min.css or flowbite.min.js"
 ```
 
 ### 5. LLM INTEGRATION
@@ -138,7 +143,7 @@ usage: >
 ### Pre-Commit Checks
 - No custom modal/dropdown/tab markup when Flowbite equivalent exists
 - All interactive elements have ARIA attributes
-- No `flowbite.min.js` import (CSS only)
+- No `flowbite.min.js` import outside the Alpine-free displays (kiosk, vyveska), and none there if they load Alpine
 
 ### Code Review
 - New UI components must reference which Flowbite component they're based on

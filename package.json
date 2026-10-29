@@ -1,9 +1,10 @@
 {
   "name": "u-tygra-tests",
   "private": true,
-  "description": "E2E tests and the Tailwind/Flowbite CSS build for Pivnice U Tygra (dev only; the built CSS is committed)",
+  "description": "E2E tests and the Tailwind/Flowbite build for Pivnice U Tygra (dev only; the built CSS and Flowbite JS are committed)",
   "scripts": {
     "build:css": "tailwindcss -i styles/tailwind.css -o static/css/tailwind.css --minify",
+    "build:js": "mkdir -p static/js/vendor && cp node_modules/flowbite/dist/flowbite.min.js static/js/vendor/flowbite.min.js && cp node_modules/flowbite/LICENSE.md static/js/vendor/flowbite.LICENSE.md",
     "watch:css": "tailwindcss -i styles/tailwind.css -o static/css/tailwind.css --watch",
     "test": "npx playwright test",
     "test:headed": "npx playwright test --headed",

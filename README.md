@@ -40,7 +40,7 @@ Webova prezentace **Pivnice U Tygra** — ceske hospody v Brne u parku Luzanky. 
 | **Sablony** | [Tera](https://keats.github.io/tera/) | bundled se Zolou |
 | **JS framework** | [Alpine.js](https://alpinejs.dev/) (CDN) | 3.15.8 |
 | **CSS framework** | [Tailwind CSS](https://tailwindcss.com/) (CDN) | 3.x |
-| **UI komponenty** | [Flowbite](https://flowbite.com/) (pouze CSS) | 2.5.2 |
+| **UI komponenty** | [Flowbite](https://flowbite.com/) (CSS; JS jen na displejich kiosk a vyveska) | 4.0.2 |
 | **Fonty** | Inter, Playfair Display (Google Fonts) | — |
 | **Ziva data** | Google Sheets (CSV export) | — |
 | **Backend** | Firebase (Auth, Firestore, Storage) | — |
@@ -51,7 +51,7 @@ Webova prezentace **Pivnice U Tygra** — ceske hospody v Brne u parku Luzanky. 
 | **PWA** | Service Worker, offline page, install prompt | v9.0.0 |
 | **AIAD** | AI-Augmented Development framework | — |
 
-> **Poznamka:** Zadne npm zavislosti v produkci. Tailwind, Alpine.js a Flowbite se nacitaji z CDN. Jedina devDependency je Playwright pro E2E testy.
+> **Poznamka:** Zadne npm zavislosti v produkci. Tailwind + Flowbite CSS (`npm run build:css`) a Flowbite JS pro displeje (`npm run build:js`) se stavi predem a vystup je v repozitari; Alpine.js se nacita z CDN. npm (Playwright, Tailwind, Flowbite) slouzi jen pro vyvoj.
 
 ---
 
@@ -684,7 +684,7 @@ make push    # validate + push na oba remotes
 |------|----------|
 | 1 | **Zola check** — broken links, template errors |
 | 2 | **Content encoding** — UTF-8 validace staged .md/.html |
-| 3 | **Doctrine** — Flowbite First (zadny Flowbite JS), NMND (zadne TODO/FIXME v JS) |
+| 3 | **Doctrine** — Flowbite First (Flowbite JS jen na displejich bez Alpine), NMND (zadne TODO/FIXME v JS) |
 | 4 | **Security** — zadne hardcoded secrets |
 | 5 | **Czech First** — kontrola diakritiky na znamych slovech |
 | 6 | **UTF-8 doctrine** — zadne `\uXXXX` Unicode escapes v JS (musi byt raw UTF-8) |
@@ -694,7 +694,7 @@ make push    # validate + push na oba remotes
 | Zkratka | Nazev | Popis |
 |---------|-------|-------|
 | **CF** | Czech First | Veskerý text v cestine s diakritikou |
-| **FF** | Flowbite First | Pouze CSS tridy, zadny Flowbite JS |
+| **FF** | Flowbite First | CSS tridy; Flowbite JS jen na displejich bez Alpine (kiosk, vyveska) |
 | **NMND** | No Mercy No Doubts | Zadne TODO/FIXME v kodu |
 | **NWB** | No Way Back | Zadne regrese |
 | **GT** | Golden Tap | Standard kvality pro pivni data |
