@@ -252,6 +252,9 @@ jobs:
       - name: Build site for link checking
         run: zola build
 
+      - name: Template consistency and static asset URLs
+        run: bash tests/template-consistency.sh
+
       - name: Make test-links executable
         run: chmod +x .aiad/commands/test-links
 

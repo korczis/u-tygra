@@ -158,6 +158,32 @@ for page in "$INDEX" "$GLOSAR" "$PRIVACY" "$ADMIN"; do
   check_not_file "$page" '&amp;.*base_url\|base_url.*&amp;' "$name: no &amp; in base_url links"
 done
 
+# ── Static pages resolve under base_url ─────────
+# Files in static/ are copied verbatim (not templated), and the site is deployed under a
+# subpath (base_url .../u-tygra). A root-absolute "/css/..." would resolve outside it and 404,
+# so static pages must use relative asset URLs, and each relative target must exist.
+echo ""
+echo "Static pages (asset URLs under base_url):"
+for src in static/*.html; do
+  [ -f "$src" ] || continue
+  name=$(basename "$src")
+  built="$PUBLIC/$name"
+  if [ ! -f "$built" ]; then
+    fail "$name: copied to $PUBLIC/"
+    continue
+  fi
+  check_not_file "$built" '\(href\|src\)="/[^/]' "$name: no root-absolute asset URLs"
+  missing=""
+  for ref in $(grep -oE '(href|src)="[^"#:]+"' "$built" | sed -E 's/^(href|src)="//; s/"$//'); do
+    case "$ref" in
+      ./|/*) continue ;;
+    esac
+    [ -e "$PUBLIC/${ref%%\?*}" ] || missing="$missing $ref"
+  done
+  [ -z "$missing" ] && pass "$name: relative asset URLs exist" \
+    || fail "$name: missing relative targets:$missing"
+done
+
 # ── Footer nav links consistency ────────────────
 echo ""
 echo "Footer navigation links:"

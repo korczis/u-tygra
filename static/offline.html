@@ -4,15 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Offline - Pivnice U Tygra</title>
-  <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
-  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+  <!--
+    Self-sufficient fallback: the service worker may serve this page for any URL while
+    offline, and the shared stylesheet may never have been cached. These rules keep the page
+    readable on their own; the Tailwind build below refines them when it does load.
+    All URLs are relative because the site is deployed under a subpath (base_url).
+  -->
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      background: #2b2219; color: #e8e5d8; line-height: 1.5;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header, footer { padding: 0.75rem 1rem; border-color: rgba(149, 135, 87, 0.3); }
+    header { border-bottom: 1px solid rgba(149, 135, 87, 0.3); }
+    footer { border-top: 1px solid rgba(149, 135, 87, 0.3); font-size: 0.875rem; }
+    header a { display: inline-flex; align-items: center; gap: 0.75rem; color: #fff;
+      font-weight: 700; text-decoration: none; }
+    header img { width: 2rem; height: 2rem; }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    main > div { width: 100%; max-width: 36rem; text-align: center; padding: 2rem 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.03); box-sizing: border-box; }
+    main > div > img { display: block; width: 4rem; height: 4rem; margin: 0 auto 2rem; }
+    h1, h3 { color: #f08c0f; }
+    ul { list-style: none; padding: 0; text-align: left; }
+    a { color: #f08c0f; }
+    button { padding: 0.625rem 1.25rem; border: 0; border-radius: 0.5rem; background: #f08c0f;
+      color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  </style>
+  <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="flex min-h-screen flex-col bg-brew-950 text-brew-100 font-body antialiased">
   <header>
     <nav class="border-b border-brew-800/40 px-4 lg:px-6 py-2.5" aria-label="Hlavní navigace">
       <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between">
-        <a href="/" class="flex items-center">
-          <img src="/img/logo.svg" alt="" class="mr-3 h-8 w-8 opacity-90" role="presentation">
+        <a href="./" class="flex items-center">
+          <img src="img/logo.svg" alt="" class="mr-3 h-8 w-8 opacity-90" role="presentation">
           <span class="self-center whitespace-nowrap text-base font-bold tracking-wide text-white">U Tygra</span>
         </a>
       </div>
@@ -21,7 +48,7 @@
 
   <main class="flex flex-1 items-center justify-center p-4 sm:p-8">
     <div class="w-full max-w-xl rounded-2xl border border-white/5 bg-white/[0.03] px-6 py-8 text-center backdrop-blur-lg sm:px-8 sm:py-12">
-      <img src="/img/logo.svg" alt="U Tygra" class="mx-auto mb-8 h-16 w-16 opacity-70">
+      <img src="img/logo.svg" alt="U Tygra" class="mx-auto mb-8 h-16 w-16 opacity-70">
 
       <h1 class="mb-4 text-2xl font-extrabold text-primary-500 sm:text-3xl">Jste offline</h1>
       <p class="mb-6 text-base leading-relaxed text-brew-300 sm:text-lg">Nelze se připojit k internetu, ale můžete si prohlédnout uložené informace o naší pivnici.</p>
@@ -62,8 +89,9 @@
   <script>
     // Check for network connectivity
     function checkConnectivity() {
+      // Reload the URL the visitor asked for; a root-absolute '/' would leave base_url.
       if (navigator.onLine) {
-        window.location.href = '/';
+        window.location.reload();
       }
     }
 
