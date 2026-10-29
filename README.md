@@ -381,7 +381,7 @@ Vsechny stranky (krome `vyveska.html`) dedi z `base.html`. Sablona definuje blok
 
 ### Tailwind tema
 
-Vlastni barvy definovane inline v `base.html`:
+Vlastni barvy definovane v `@theme` v `styles/tailwind.css` (sestaveno do `static/css/tailwind.css`):
 
 - **tiger-\***: oranzove odstiny, zaklad `#f08c0f` — primarni akcent
 - **brew-\***: hnede odstiny, zaklad `#958757` — pozadi a text
@@ -389,9 +389,14 @@ Vlastni barvy definovane inline v `base.html`:
 ### CSP (Content Security Policy)
 
 ```
-script-src:  'self' cdn.tailwindcss.com cdn.jsdelivr.net www.googletagmanager.com www.gstatic.com
+script-src:  'self' 'unsafe-inline' 'unsafe-eval' cdn.jsdelivr.net www.googletagmanager.com
+             www.gstatic.com apis.google.com
+style-src:   'self' 'unsafe-inline' fonts.googleapis.com
+font-src:    'self' fonts.gstatic.com
 connect-src: 'self' docs.google.com *.googleusercontent.com region1.google-analytics.com
-frame-src:   'self' www.google.com *.firebaseapp.com
+             www.google-analytics.com www.google.com www.googletagmanager.com *.firebaseio.com
+             *.googleapis.com www.gstatic.com
+frame-src:   'self' www.google.com *.google.com *.firebaseapp.com
 ```
 
 ---
