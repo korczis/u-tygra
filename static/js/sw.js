@@ -2,15 +2,21 @@
  * Service Worker for Pivnice U Tygra
  * Progressive Web App implementation
  * AIAD Alpha Squad PWA Core
+ *
+ * Known limitation: base.html registers this file from /js/, so its scope is /js/ and it
+ * controls no page; the relative paths below resolve under /js/ as well. Serving it from the
+ * site root (static/sw.js) would activate cache-first caching for real visitors and is a change
+ * of its own (.ai/repo/knowledge/curated/gotchas.md).
  */
 
+// untested: runs in the service worker, which page.coverage cannot record (tests/pwa.spec.ts)
 const CACHE_NAME = 'u-tygra-v9.1.0';
 const RUNTIME_CACHE = 'runtime-v9';
 
 // Static assets to cache - use relative paths for subdirectory deployments
 const STATIC_ASSETS = [
   './',
-  './css/tailwind.css',
+  './css/tailwind.css', // untested: service-worker code, served as checked by tests/pwa.spec.ts
   './css/style.css',
   './js/app.js',
   './js/performance.js',

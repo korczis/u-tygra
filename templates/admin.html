@@ -10,6 +10,8 @@
 {% block twitter_url %}{{ config.base_url | safe }}/admin/{% endblock %}
 {% block twitter_title %}Admin | Pivnice U Tygra{% endblock %}
 {% block twitter_description %}Administrační panel Pivnice U Tygra.{% endblock %}
+{# Staff-only page: no analytics, so no consent banner over the edit dialogs. #}
+{% block analytics %}{% endblock %}
 {% block preloads %}{% endblock %}
 
 {% block head %}
@@ -50,17 +52,17 @@ window.FIREBASE_CONFIG = {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
         <div class="flex items-center gap-3">
-          <a href="{{ config.base_url | safe }}" class="text-brew-400 hover:text-tiger-400 transition-colors" aria-label="Zpět na hlavní stránku">
+          <a href="{{ config.base_url | safe }}" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-brew-400 hover:bg-white/5 hover:text-tiger-400 transition-colors" aria-label="Zpět na hlavní stránku">
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
           </a>
           <h1 class="text-lg font-bold text-white">Admin Panel</h1>
-          <span class="text-xs text-brew-600 bg-brew-800/50 px-2 py-0.5 rounded-sm">U Tygra</span>
+          <span class="text-xs text-brew-300 bg-brew-800/50 px-2 py-0.5 rounded-sm">U Tygra</span>
         </div>
         <div class="flex items-center gap-3">
           <template x-if="!authUser">
-            <button @click="signIn()" class="px-4 py-2 bg-tiger-500 hover:bg-tiger-600 text-white text-sm font-semibold rounded-lg transition-colors">
+            <button @click="signIn()" class="min-h-11 px-4 py-2 bg-tiger-700 hover:bg-tiger-800 text-white text-sm font-semibold rounded-lg transition-colors">
               Přihlásit se
             </button>
           </template>
@@ -68,10 +70,10 @@ window.FIREBASE_CONFIG = {
             <div class="flex items-center gap-3">
               <div class="hidden sm:flex items-center gap-2">
                 <div class="w-2 h-2 rounded-full" :class="firebaseConnected ? 'bg-green-500' : 'bg-yellow-500'"></div>
-                <span class="text-xs text-brew-500" x-text="firebaseConnected ? 'Firebase' : 'Lokální'"></span>
+                <span class="text-xs text-brew-400" x-text="firebaseConnected ? 'Firebase' : 'Lokální'"></span>
               </div>
               <span class="text-sm text-brew-400 hidden md:inline" x-text="authUser.email"></span>
-              <button @click="signOut()" class="px-3 py-1.5 text-sm text-brew-400 hover:text-white border border-brew-700 hover:border-brew-500 rounded-lg transition-colors">
+              <button @click="signOut()" class="min-h-11 px-3 py-1.5 text-sm text-brew-400 hover:text-white border border-brew-700 hover:border-brew-500 rounded-lg transition-colors">
                 Odhlásit
               </button>
             </div>
@@ -92,11 +94,11 @@ window.FIREBASE_CONFIG = {
         </div>
         <h2 class="text-2xl font-bold text-white mb-2">Administrace</h2>
         <p class="text-brew-400 mb-8">Přihlaste se pro správu obsahu pivnice.</p>
-        <button @click="signIn()" class="w-full px-6 py-3 bg-tiger-500 hover:bg-tiger-600 text-white font-semibold rounded-xl transition-colors text-lg">
+        <button @click="signIn()" class="w-full px-6 py-3 bg-tiger-700 hover:bg-tiger-800 text-white font-semibold rounded-xl transition-colors text-lg">
           Přihlásit se
         </button>
-        <p class="text-brew-600 text-xs mt-4" x-show="!firebaseConnected">Lokální režim — data uložena v prohlížeči.</p>
-        <p class="text-brew-600 text-xs mt-4" x-show="firebaseConnected">Firebase připojeno — data synchronizována.</p>
+        <p class="text-brew-400 text-xs mt-4" x-show="!firebaseConnected">Lokální režim — data uložena v prohlížeči.</p>
+        <p class="text-brew-400 text-xs mt-4" x-show="firebaseConnected">Firebase připojeno — data synchronizována.</p>
       </div>
     </div>
   </template>
@@ -109,11 +111,11 @@ window.FIREBASE_CONFIG = {
       <div class="grid grid-cols-3 gap-3 mb-8">
         <div class="glass rounded-xl p-4 text-center">
           <div class="text-2xl font-bold text-tiger-400" x-text="events.length"></div>
-          <div class="text-xs text-brew-500 mt-1">Akce</div>
+          <div class="text-xs text-brew-400 mt-1">Akce</div>
         </div>
         <div class="glass rounded-xl p-4 text-center">
           <div class="text-2xl font-bold text-tiger-400" x-text="photos.length"></div>
-          <div class="text-xs text-brew-500 mt-1">Fotografie</div>
+          <div class="text-xs text-brew-400 mt-1">Fotografie</div>
         </div>
         <div class="glass rounded-xl p-4 text-center">
           <div class="flex items-center justify-center gap-2">
@@ -121,7 +123,7 @@ window.FIREBASE_CONFIG = {
             <span class="text-sm font-bold" :class="firebaseConnected ? 'text-green-400' : 'text-yellow-400'"
                   x-text="firebaseConnected ? 'Online' : 'Lokální'"></span>
           </div>
-          <div class="text-xs text-brew-500 mt-1">Firebase</div>
+          <div class="text-xs text-brew-400 mt-1">Firebase</div>
         </div>
       </div>
 
@@ -139,7 +141,7 @@ window.FIREBASE_CONFIG = {
                     : 'text-brew-400 border-transparent hover:text-brew-200 hover:border-brew-600'">
             <span x-text="tab.label"></span>
             <span class="ml-1.5 text-xs px-1.5 py-0.5 rounded-full"
-                  :class="activeTab === tab.id ? 'bg-tiger-500/20 text-tiger-400' : 'bg-brew-800/50 text-brew-500'"
+                  :class="activeTab === tab.id ? 'bg-tiger-500/20 text-tiger-400' : 'bg-brew-800/50 text-brew-300'"
                   x-text="tab.id === 'events' ? events.length : tab.id === 'photos' ? photos.length : ''"></span>
           </button>
         </template>
@@ -149,7 +151,7 @@ window.FIREBASE_CONFIG = {
       <div x-show="activeTab === 'photos'" x-transition id="admin-panel-photos" role="tabpanel" aria-labelledby="admin-tab-photos">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-xl font-bold text-white">Fotografie</h2>
-          <label class="px-4 py-2 bg-tiger-500 hover:bg-tiger-600 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
+          <label class="px-4 py-2 bg-tiger-700 hover:bg-tiger-800 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
             Nahrát fotky
             <input type="file" multiple accept="image/*" @change="handlePhotoUpload($event)" class="hidden">
           </label>
@@ -171,7 +173,7 @@ window.FIREBASE_CONFIG = {
             <button @click="photoCategoryFilter = cat.id"
                     class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                     :class="photoCategoryFilter === cat.id
-                      ? 'bg-tiger-500 text-white'
+                      ? 'bg-tiger-700 text-white'
                       : 'bg-brew-800/50 text-brew-400 hover:text-brew-200'">
               <span x-text="cat.label"></span>
             </button>
@@ -226,7 +228,7 @@ window.FIREBASE_CONFIG = {
                 <img :src="editingPhoto.url" class="w-full aspect-video object-cover rounded-lg">
               </div>
               <div class="flex gap-3 mt-4">
-                <button @click="savePhotoEdit()" class="px-4 py-2 bg-tiger-500 hover:bg-tiger-600 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
+                <button @click="savePhotoEdit()" class="px-4 py-2 bg-tiger-700 hover:bg-tiger-800 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
                   Uložit
                 </button>
                 <button @click="editingPhoto = null" class="px-4 py-2 text-brew-400 hover:text-white border border-brew-700 hover:border-brew-500 text-sm rounded-lg transition-colors min-h-[44px]">
@@ -241,12 +243,12 @@ window.FIREBASE_CONFIG = {
         <template x-if="filteredPhotos.length === 0">
           <div class="text-center py-16">
             <div class="w-16 h-16 rounded-2xl bg-brew-800/50 flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8 text-brew-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-8 h-8 text-brew-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
               </svg>
             </div>
-            <p class="text-brew-500 font-medium mb-1">Žádné fotky v této kategorii</p>
-            <p class="text-brew-600 text-sm">Nahrajte fotky tlačítkem výše nebo přepněte kategorii.</p>
+            <p class="text-brew-400 font-medium mb-1">Žádné fotky v této kategorii</p>
+            <p class="text-brew-400 text-sm">Nahrajte fotky tlačítkem výše nebo přepněte kategorii.</p>
           </div>
         </template>
       </div>
@@ -255,7 +257,7 @@ window.FIREBASE_CONFIG = {
       <div x-show="activeTab === 'events'" x-transition id="admin-panel-events" role="tabpanel" aria-labelledby="admin-tab-events">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-xl font-bold text-white">Akce</h2>
-          <button @click="openNewEventForm()" class="px-4 py-2 bg-tiger-500 hover:bg-tiger-600 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
+          <button @click="openNewEventForm()" class="px-4 py-2 bg-tiger-700 hover:bg-tiger-800 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
             Přidat akci
           </button>
         </div>
@@ -314,7 +316,7 @@ window.FIREBASE_CONFIG = {
                     <div>
                       <label for="event-date" class="block text-sm text-brew-400 mb-1">Datum</label>
                       <div class="relative">
-                        <div class="absolute left-3 top-1/2 -translate-y-1/2 text-brew-500 pointer-events-none">
+                        <div class="absolute left-3 top-1/2 -translate-y-1/2 text-brew-400 pointer-events-none">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                           </svg>
@@ -326,7 +328,7 @@ window.FIREBASE_CONFIG = {
                     <div>
                       <label for="event-time" class="block text-sm text-brew-400 mb-1">Čas</label>
                       <div class="relative">
-                        <div class="absolute left-3 top-1/2 -translate-y-1/2 text-brew-500 pointer-events-none">
+                        <div class="absolute left-3 top-1/2 -translate-y-1/2 text-brew-400 pointer-events-none">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                           </svg>
@@ -351,7 +353,7 @@ window.FIREBASE_CONFIG = {
                                 class="w-full bg-brew-900 border border-brew-700 rounded-lg px-3 py-2.5 text-white text-sm focus:border-tiger-500 focus:ring-1 focus:ring-tiger-500 outline-hidden resize-none transition-colors"></textarea>
                     </div>
                     <div>
-                      <label class="block text-sm text-brew-400 mb-2">Obrázek <span class="text-brew-600">(volitelné)</span></label>
+                      <label class="block text-sm text-brew-400 mb-2">Obrázek <span class="text-brew-400">(volitelné)</span></label>
                       <!-- Drag & Drop Upload Zone -->
                       <div x-show="!eventForm.image"
                            @dragover.prevent="eventImageDragOver = true"
@@ -365,12 +367,12 @@ window.FIREBASE_CONFIG = {
                         <input type="file" accept="image/*" x-ref="eventImageInput" @change="handleEventImageSelect($event)" class="hidden">
                         <div class="flex flex-col items-center gap-2">
                           <div class="w-12 h-12 rounded-xl bg-brew-800/50 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-brew-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-6 h-6 text-brew-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                           </div>
                           <p class="text-brew-400 text-sm font-medium">Přetáhněte obrázek nebo klikněte</p>
-                          <p class="text-brew-600 text-xs">PNG, JPG, WebP do 5 MB</p>
+                          <p class="text-brew-400 text-xs">PNG, JPG, WebP do 5 MB</p>
                         </div>
                       </div>
                       <!-- Upload progress bar -->
@@ -396,7 +398,7 @@ window.FIREBASE_CONFIG = {
                       </div>
                       <!-- URL fallback -->
                       <div class="mt-3" x-show="!eventForm.image && !eventImageUploading">
-                        <p class="text-brew-600 text-xs mb-1">nebo vložte URL</p>
+                        <p class="text-brew-400 text-xs mb-1">nebo vložte URL</p>
                         <input type="url" id="event-image" x-model="eventForm.image" placeholder="https://example.com/obrazek.jpg"
                                class="w-full bg-brew-900 border border-brew-700 rounded-lg px-3 py-2 text-white text-xs focus:border-tiger-500 focus:ring-1 focus:ring-tiger-500 outline-hidden transition-colors">
                       </div>
@@ -407,7 +409,7 @@ window.FIREBASE_CONFIG = {
 
               <!-- Form actions -->
               <div class="sticky bottom-0 bg-brew-900/95 backdrop-blur-xs px-6 py-4 border-t border-brew-800/30 flex gap-3">
-                <button @click="saveEvent()" class="flex-1 sm:flex-none px-6 py-2.5 bg-tiger-500 hover:bg-tiger-600 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
+                <button @click="saveEvent()" class="flex-1 sm:flex-none px-6 py-2.5 bg-tiger-700 hover:bg-tiger-800 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
                   Uložit
                 </button>
                 <button @click="cancelEventForm()" class="flex-1 sm:flex-none px-6 py-2.5 text-brew-400 hover:text-white border border-brew-700 hover:border-brew-500 text-sm rounded-lg transition-colors min-h-[44px]">
@@ -445,14 +447,14 @@ window.FIREBASE_CONFIG = {
                           class="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-semibold">Zítra</span>
                   </div>
                   <p class="text-brew-400 text-sm flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-brew-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-3.5 h-3.5 text-brew-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                     <span x-text="formatCzechDate(event.date)"></span>
-                    <span class="text-brew-600 text-xs" x-text="event.date"></span>
-                    <span x-show="event.time" class="text-brew-500" x-text="event.time ? ' v ' + event.time : ''"></span>
+                    <span class="text-brew-400 text-xs" x-text="event.date"></span>
+                    <span x-show="event.time" class="text-brew-400" x-text="event.time ? ' v ' + event.time : ''"></span>
                   </p>
-                  <p class="text-brew-500 text-sm mt-1 line-clamp-2" x-text="event.description" x-show="event.description"></p>
+                  <p class="text-brew-400 text-sm mt-1 line-clamp-2" x-text="event.description" x-show="event.description"></p>
                 </div>
                 <!-- Actions -->
                 <div class="flex gap-1 shrink-0">
@@ -473,12 +475,12 @@ window.FIREBASE_CONFIG = {
           <template x-if="events.length === 0">
             <div class="text-center py-16">
               <div class="w-16 h-16 rounded-2xl bg-brew-800/50 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-8 h-8 text-brew-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-8 h-8 text-brew-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
               </div>
-              <p class="text-brew-500 font-medium mb-1">Žádné naplánované akce</p>
-              <p class="text-brew-600 text-sm">Přidejte první akci tlačítkem výše.</p>
+              <p class="text-brew-400 font-medium mb-1">Žádné naplánované akce</p>
+              <p class="text-brew-400 text-sm">Přidejte první akci tlačítkem výše.</p>
             </div>
           </template>
         </div>
@@ -494,7 +496,7 @@ window.FIREBASE_CONFIG = {
             <p class="text-brew-400 text-sm mb-4">Zobrazí se jako banner pod hero sekcí na hlavní stránce.</p>
             <input type="text" x-model="announcementText" placeholder="Např. Dnes hraje jazz trio od 20:00!"
                    class="w-full bg-brew-900 border border-brew-700 rounded-lg px-3 py-2 text-white text-sm focus:border-tiger-500 focus:ring-1 focus:ring-tiger-500 outline-hidden transition-colors mb-3">
-            <button @click="saveAnnouncement()" class="px-4 py-2 bg-tiger-500 hover:bg-tiger-600 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
+            <button @click="saveAnnouncement()" class="px-4 py-2 bg-tiger-700 hover:bg-tiger-800 text-white text-sm font-semibold rounded-lg transition-colors min-h-[44px]">
               Uložit oznámení
             </button>
           </div>

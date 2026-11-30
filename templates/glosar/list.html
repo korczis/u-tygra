@@ -50,12 +50,12 @@
         <div class="flex items-baseline gap-2 mb-2">
           <h2 class="text-tiger-400 font-bold text-base group-hover:text-tiger-300 transition-colors">{{ page.title }}</h2>
           {% if page.extra.en is defined and page.extra.en %}
-          <span class="text-brew-600 text-xs">{{ page.extra.en }}</span>
+          <span class="text-brew-400 text-xs">{{ page.extra.en }}</span>
           {% endif %}
         </div>
         <p class="text-brew-400 text-sm leading-relaxed line-clamp-2">{{ page.description | default(value="") }}</p>
         {% if page.extra.category is defined %}
-        <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded-sm bg-brew-800/50 text-brew-500 capitalize">
+        <span class="inline-block mt-2 text-xs px-2 py-0.5 rounded-sm bg-brew-800/50 text-brew-300 capitalize">
           {% if page.extra.category == "zaklady" %}Základy{% elif page.extra.category == "suroviny" %}Suroviny{% elif page.extra.category == "vyroba" %}Výroba{% elif page.extra.category == "servirovani" %}Servírování{% elif page.extra.category == "styly" %}Styly{% elif page.extra.category == "chmely" %}Chmely{% elif page.extra.category == "kultura" %}Kultura{% endif %}
         </span>
         {% endif %}
@@ -64,7 +64,7 @@
     </div>
 
     <div class="text-center mt-12">
-      <a href="{{ config.base_url | safe }}" class="text-brew-400 hover:text-tiger-400 text-sm transition-colors">
+      <a href="{{ config.base_url | safe }}" class="inline-flex min-h-11 items-center text-brew-400 hover:text-tiger-400 text-sm transition-colors">
         ← Zpět na hlavní stránku
       </a>
     </div>

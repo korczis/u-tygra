@@ -23,9 +23,16 @@
     if (drawer && drawer.isVisible && drawer.isVisible()) drawer.hide();
   }
 
+  function inShell(el) {
+    var sidebar = document.getElementById('display-sidebar');
+    return !!el && (navbar.contains(el) || (sidebar && sidebar.contains(el)));
+  }
+
   function close() {
     if (!isOpen()) return;
     hideDrawer();
+    // Focus must not stay on a control that is about to be hidden.
+    if (inShell(document.activeElement)) document.activeElement.blur();
     body.className = (' ' + body.className + ' ').replace(' ' + OPEN_CLASS + ' ', ' ')
       .replace(/^\s+|\s+$/g, '');
     if (idleTimer) clearTimeout(idleTimer);
@@ -46,6 +53,8 @@
       close();
       return;
     }
+    var toggle = document.getElementById('display-shell-toggle');
+    if (toggle) toggle.focus();
     armIdle();
   }
 

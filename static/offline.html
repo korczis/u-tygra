@@ -6,16 +6,17 @@
   <title>Offline - Pivnice U Tygra</title>
   <link rel="icon" type="image/svg+xml" href="img/logo.svg">
   <!--
-    Self-sufficient fallback: the service worker may serve this page for any URL while
-    offline, and the shared stylesheet may never have been cached. These rules keep the page
-    readable on their own; the Tailwind build below refines them when it does load.
+    Self-sufficient page: the shared stylesheet may fail to load without a connection. These
+    rules keep the page readable on their own; the Tailwind build below refines them when it
+    does load.
     All URLs are relative because the site is deployed under a subpath (base_url).
   -->
   <style>
     body { margin: 0; min-height: 100vh; display: flex; flex-direction: column;
       background: #2b2219; color: #e8e5d8; line-height: 1.5;
       font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
-    header, footer { padding: 0.75rem 1rem; border-color: rgba(149, 135, 87, 0.3); }
+    header nav { padding: 0.625rem 1rem; }
+    footer { padding: 0.75rem 1rem; }
     header { border-bottom: 1px solid rgba(149, 135, 87, 0.3); }
     footer { border-top: 1px solid rgba(149, 135, 87, 0.3); font-size: 0.875rem; }
     header a { display: inline-flex; align-items: center; gap: 0.75rem; color: #fff;
@@ -26,11 +27,11 @@
       border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 1rem;
       background: rgba(255, 255, 255, 0.03); box-sizing: border-box; }
     main > div > img { display: block; width: 4rem; height: 4rem; margin: 0 auto 2rem; }
-    h1, h3 { color: #f08c0f; }
+    h1, h2 { color: #f08c0f; }
     ul { list-style: none; padding: 0; text-align: left; }
     a { color: #f08c0f; }
-    button { padding: 0.625rem 1.25rem; border: 0; border-radius: 0.5rem; background: #f08c0f;
-      color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button { padding: 0.625rem 1.25rem; border: 0; border-radius: 0.5rem; background: #bb5509;
+      min-height: 2.75rem; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   </style>
   <link rel="stylesheet" href="css/tailwind.css">
 </head>
@@ -38,7 +39,7 @@
   <header>
     <nav class="border-b border-brew-800/40 px-4 lg:px-6 py-2.5" aria-label="Hlavní navigace">
       <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between">
-        <a href="./" class="flex items-center">
+        <a href="./" class="flex min-h-11 items-center">
           <img src="img/logo.svg" alt="" class="mr-3 h-8 w-8 opacity-90" role="presentation">
           <span class="self-center whitespace-nowrap text-base font-bold tracking-wide text-white">U Tygra</span>
         </a>
@@ -54,7 +55,7 @@
       <p class="mb-6 text-base leading-relaxed text-brew-300 sm:text-lg">Nelze se připojit k internetu, ale můžete si prohlédnout uložené informace o naší pivnici.</p>
 
       <div class="my-8 rounded-lg border border-primary-500/20 bg-primary-500/10 p-6 text-left">
-        <h3 class="mb-2 text-base font-semibold text-primary-500">Dostupné offline:</h3>
+        <h2 class="mb-2 text-base font-semibold text-primary-500">Dostupné offline:</h2>
         <ul class="space-y-1 text-sm text-brew-200">
           <li class="flex items-start"><span class="mr-2 font-bold text-green-500" aria-hidden="true">✓</span>Základní informace o pivnici</li>
           <li class="flex items-start"><span class="mr-2 font-bold text-green-500" aria-hidden="true">✓</span>Poslední známá nabídka piv</li>
@@ -64,24 +65,24 @@
         </ul>
       </div>
 
-      <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-600 focus:outline-hidden focus:ring-4 focus:ring-primary-300/40" onclick="window.location.reload()">
-        🔄 Zkusit znovu
+      <button type="button" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-800 focus:outline-hidden focus:ring-4 focus:ring-primary-300/40" onclick="window.location.reload()">
+        <span aria-hidden="true">🔄</span> Zkusit znovu
       </button>
 
       <div class="mt-8 border-t border-white/10 pt-8">
-        <h3 class="mb-4 text-base font-semibold text-primary-500">Kontakt:</h3>
+        <h2 class="mb-4 text-base font-semibold text-primary-500">Kontakt:</h2>
         <p class="leading-relaxed text-brew-300">
-          📍 Vrchlického sad 1893/3, Brno<br>
-          📞 Bar: <a href="tel:+420776140840" class="font-semibold text-primary-500 hover:underline">776 140 840</a><br>
-          📞 Provoz: <a href="tel:+420777935052" class="font-semibold text-primary-500 hover:underline">777 935 052</a><br>
-          🕐 Denně 16:00–24:00
+          <span aria-hidden="true">📍</span> Vrchlického sad 1893/3, Brno<br>
+          <span aria-hidden="true">📞</span> Bar: <a href="tel:+420776140840" class="font-semibold text-primary-500 hover:underline">776 140 840</a><br>
+          <span aria-hidden="true">📞</span> Provoz: <a href="tel:+420777935052" class="font-semibold text-primary-500 hover:underline">777 935 052</a><br>
+          <span aria-hidden="true">🕐</span> Denně 16:00–24:00
         </p>
       </div>
     </div>
   </main>
 
   <footer class="border-t border-brew-800/30 p-4 sm:p-6">
-    <div class="mx-auto max-w-screen-xl text-center text-sm text-brew-700 sm:text-left">
+    <div class="mx-auto max-w-screen-xl text-center text-sm text-brew-400 sm:text-left">
       &copy; Pivnice U Tygra
     </div>
   </footer>
@@ -91,6 +92,7 @@
     function checkConnectivity() {
       // Reload the URL the visitor asked for; a root-absolute '/' would leave base_url.
       if (navigator.onLine) {
+        // untested: inline script; tests/offline.spec.ts sees the page reload when back online
         window.location.reload();
       }
     }

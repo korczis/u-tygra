@@ -3,13 +3,14 @@
  * Build: npm run build:css  ->  static/css/tailwind.css (committed, so `zola build` needs no Node).
  * Replaces the Tailwind Play CDN and the CDN copy of flowbite.min.css.
  */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @plugin "flowbite/plugin";
 
 @source "../node_modules/flowbite";
 @source "../templates";
 @source "../content";
 @source "../static/js";
+@source "../static/offline.html";
 /* Built at runtime in index.html: 'text-' + breweryIconColor(...) + '-400' */
 @source inline("text-{yellow,orange,blue,purple,green}-400");
 

@@ -44,8 +44,9 @@ class CharliePrivacy {
     if (!this.hasValidConsent()) {
       this.showConsentBanner();
     } else {
-      this.hasConsent = this.consentData.analytics;
-      this.enableAnalytics();
+      // A stored choice is honoured both ways: "Pouze nezbytné" keeps analytics off.
+      this.hasConsent = !!this.consentData.analytics;
+      if (this.hasConsent) this.enableAnalytics(); else this.disableAnalytics();
     }
 
     // Add privacy settings to footer
@@ -113,6 +114,7 @@ class CharliePrivacy {
    * Enable analytics with consent
    */
   enableAnalytics() {
+    this.updateGoogleConsent('granted');
     if (window.charlie) {
       window.charlie.enabled = true;
       console.log('🎯 Charlie Analytics enabled with user consent');
@@ -123,10 +125,20 @@ class CharliePrivacy {
    * Disable analytics
    */
   disableAnalytics() {
+    this.updateGoogleConsent('denied');
     if (window.charlie) {
       window.charlie.enabled = false;
       console.log('🔒 Charlie Analytics disabled - no consent');
     }
+  }
+
+  /**
+   * Google Consent Mode v2: base.html sets every storage to 'denied' before GA's config, so
+   * GA sends nothing identifying until the visitor accepts analytics here.
+   */
+  updateGoogleConsent(state) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('consent', 'update', { analytics_storage: state });
   }
 
   /**
@@ -337,19 +349,14 @@ class CharliePrivacy {
       const privacyLink = document.createElement('div');
       privacyLink.className = 'privacy-footer-link';
       privacyLink.innerHTML = `
-        <button onclick="charliePrivacy.showSettings()"
-                class="text-brew-500 hover:text-tiger-400 text-xs transition-colors">
+        <button type="button" onclick="charliePrivacy.showSettings()"
+                class="inline-flex min-h-11 items-center text-sm text-brew-400 transition-colors hover:text-tiger-400">
           ${this.czechText.privacyPolicy}
         </button>
       `;
 
-      // Try to append to an existing container or create one
-      const existingLinks = footer.querySelector('.text-brew-600, .text-center');
-      if (existingLinks) {
-        existingLinks.appendChild(privacyLink);
-      } else {
-        footer.appendChild(privacyLink);
-      }
+      // Appended to the footer itself: a container lookup once put this button inside a link.
+      footer.appendChild(privacyLink);
     }
   }
 
@@ -447,7 +454,7 @@ class CharliePrivacy {
         flex-direction: column;
         gap: 0.25rem;
         font-size: 0.75rem;
-        color: #958757;
+        color: #a49766;
       }
 
       .privacy-category strong {
@@ -461,6 +468,10 @@ class CharliePrivacy {
       }
 
       .privacy-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
         padding: 0.5rem 1rem;
         border-radius: 0.375rem;
         font-size: 0.875rem;
@@ -472,12 +483,12 @@ class CharliePrivacy {
       }
 
       .privacy-btn-accept {
-        background: #f08c0f;
+        background: #bb5509;
         color: white;
       }
 
       .privacy-btn-accept:hover {
-        background: #e17209;
+        background: #95430e;
       }
 
       .privacy-btn-decline {
@@ -502,13 +513,13 @@ class CharliePrivacy {
       }
 
       .privacy-btn-save {
-        background: #f08c0f;
+        background: #bb5509;
         color: white;
         padding: 0.75rem 2rem;
       }
 
       .privacy-btn-save:hover {
-        background: #e17209;
+        background: #95430e;
       }
 
       /* Modal styles */
@@ -578,6 +589,8 @@ class CharliePrivacy {
         color: #b9af89;
         font-size: 1.5rem;
         cursor: pointer;
+        min-width: 44px;
+        min-height: 44px;
         padding: 0.25rem;
         line-height: 1;
       }
@@ -692,7 +705,7 @@ class CharliePrivacy {
       .privacy-updated {
         margin: 0.75rem 0 0 0;
         font-size: 0.75rem;
-        color: #958757;
+        color: #a49766;
         font-style: italic;
       }
 

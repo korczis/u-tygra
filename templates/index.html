@@ -45,12 +45,12 @@ window.FIREBASE_CONFIG = {
         <img src="{{ get_url(path='img/logo.svg') }}" alt="" class="w-8 h-8 opacity-90 group-hover:opacity-100 transition-opacity" role="presentation">
         <div class="leading-tight">
           <span class="text-base font-bold text-white tracking-wide">U Tygra</span>
-          <span class="hidden sm:block text-[10px] text-brew-500 tracking-[0.2em] uppercase font-medium">Pivnice Brno</span>
+          <span class="hidden sm:block text-[10px] text-brew-400 tracking-[0.2em] uppercase font-medium">Pivnice Brno</span>
         </div>
       </a>
 
       <!-- Desktop -->
-      <ul class="hidden md:flex md:flex-row items-center font-medium md:space-x-1">
+      <ul class="hidden lg:flex lg:flex-row items-center font-medium lg:space-x-1">
         <template x-for="item in navItems.filter(i => !i.hideNav)" :key="item.href">
           <li>
             <a :href="item.href"
@@ -67,8 +67,8 @@ window.FIREBASE_CONFIG = {
       </ul>
 
       <!-- Mobile toggle -->
-      <button type="button" class="inline-flex items-center p-2 ml-1 text-sm md:hidden rounded-lg text-brew-300 hover:text-primary-400 hover:bg-white/5 transition-all focus:outline-hidden focus:ring-2 focus:ring-primary-500"
-              @click="mobileMenu = !mobileMenu" aria-label="Menu"
+      <button type="button" class="inline-flex items-center p-3 ml-1 text-sm lg:hidden rounded-lg text-brew-300 hover:text-primary-400 hover:bg-white/5 transition-all focus:outline-hidden focus:ring-2 focus:ring-primary-500"
+              @click="mobileMenu = !mobileMenu"
               :aria-expanded="mobileMenu.toString()" aria-controls="mobile-menu">
         <span class="sr-only">Otevřít hlavní menu</span>
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -83,7 +83,7 @@ window.FIREBASE_CONFIG = {
   <div id="mobile-menu" x-show="mobileMenu" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2"
        x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150"
        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-2"
-       class="md:hidden -mx-4 bg-brew-950/98 backdrop-blur-2xl border-t border-brew-800/40"
+       class="lg:hidden -mx-4 bg-brew-950/98 backdrop-blur-2xl border-t border-brew-800/40"
        x-data="{ openGroup: null }">
     <div class="px-4 py-4 space-y-1">
 
@@ -147,9 +147,9 @@ window.FIREBASE_CONFIG = {
       <div class="border-t border-brew-800/30 pt-2 mt-2">
         <a href="#galerie" @click="mobileMenu = false; onNavClick('galerie')"
            class="block px-5 py-3 rounded-lg text-sm font-medium transition-all"
-           :class="activeSection === 'galerie' ? 'text-tiger-400 bg-tiger-500/10' : 'text-brew-500'">Galerie</a>
+           :class="activeSection === 'galerie' ? 'text-tiger-400 bg-tiger-500/10' : 'text-brew-400'">Galerie</a>
         <a :href="(window.BASE_URL || '') + '/glosar/'"
-           class="block px-5 py-2 rounded-lg text-sm font-medium text-brew-500 transition-all hover:text-tiger-400">Glosář</a>
+           class="block px-5 py-2 rounded-lg text-sm font-medium text-brew-400 transition-all hover:text-tiger-400">Glosář</a>
       </div>
     </div>
   </div>
@@ -188,7 +188,7 @@ window.FIREBASE_CONFIG = {
       {{ config.extra.tagline }}
     </p>
 
-    <div class="flex items-center justify-center gap-4 text-brew-500 mb-14">
+    <div class="flex items-center justify-center gap-4 text-brew-400 mb-14">
       <span class="w-12 h-px bg-brew-700"></span>
       <span class="text-[11px] tracking-[0.3em] uppercase font-medium">{{ config.extra.city }}</span>
       <span class="w-12 h-px bg-brew-700"></span>
@@ -206,7 +206,7 @@ window.FIREBASE_CONFIG = {
     <!-- CTAs -->
     <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
       <a href="#na-cepu"
-         class="px-7 py-3 bg-tiger-500 hover:bg-tiger-600 text-white font-semibold text-sm rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/15 hover:shadow-tiger-500/30 focus:outline-hidden focus:ring-2 focus:ring-tiger-400 focus:ring-offset-2 focus:ring-offset-brew-950">
+         class="px-7 py-3 bg-tiger-700 hover:bg-tiger-800 text-white font-semibold text-sm rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/15 hover:shadow-tiger-500/30 focus:outline-hidden focus:ring-2 focus:ring-tiger-400 focus:ring-offset-2 focus:ring-offset-brew-950">
         Na čepu
       </a>
       <a href="#kontakt"
@@ -219,17 +219,17 @@ window.FIREBASE_CONFIG = {
     <div class="mt-16 flex flex-wrap items-center justify-center gap-8 text-sm text-brew-400">
       <div class="text-center">
         <div class="text-white font-semibold text-lg">{{ config.extra.opening_hours }}</div>
-        <div class="text-brew-500 text-xs mt-1 uppercase tracking-wider">Denně</div>
+        <div class="text-brew-400 text-xs mt-1 uppercase tracking-wider">Denně</div>
       </div>
       <span class="hidden sm:block w-px h-8 bg-brew-800"></span>
       <div class="text-center">
         <div class="text-white font-semibold text-lg">Lužánky</div>
-        <div class="text-brew-500 text-xs mt-1 uppercase tracking-wider">{{ config.extra.city }}</div>
+        <div class="text-brew-400 text-xs mt-1 uppercase tracking-wider">{{ config.extra.city }}</div>
       </div>
       <span class="hidden sm:block w-px h-8 bg-brew-800"></span>
       <div class="text-center">
         <a href="tel:{{ config.extra.phone_bar }}" class="text-white font-semibold text-lg hover:text-tiger-400 transition-colors">776 140 840</a>
-        <div class="text-brew-500 text-xs mt-1 uppercase tracking-wider">Bar</div>
+        <div class="text-brew-400 text-xs mt-1 uppercase tracking-wider">Bar</div>
       </div>
     </div>
   </div>
@@ -269,7 +269,7 @@ window.FIREBASE_CONFIG = {
               <span class="text-xs font-medium uppercase tracking-wider"
                     :class="isEventToday(event.date) ? 'text-tiger-400/80' : 'text-brew-400'"
                     x-text="new Date(event.date).toLocaleDateString('cs-CZ', {month: 'short'})"></span>
-              <span class="text-[10px] text-brew-500 mt-0.5"
+              <span class="text-[10px] text-brew-400 mt-0.5"
                     x-text="new Date(event.date).toLocaleDateString('cs-CZ', {weekday: 'short'})"></span>
             </div>
 
@@ -294,7 +294,7 @@ window.FIREBASE_CONFIG = {
                 </span>
 
                 <!-- Time -->
-                <span x-show="event.time" class="text-brew-500 text-xs ml-auto flex items-center gap-1">
+                <span x-show="event.time" class="text-brew-400 text-xs ml-auto flex items-center gap-1">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   <span x-text="event.time"></span>
                 </span>
@@ -324,14 +324,14 @@ window.FIREBASE_CONFIG = {
     <div x-show="aktualityEvents.length === 0" class="text-center py-8">
       <div class="glass rounded-xl p-10 max-w-lg mx-auto">
         <div class="w-14 h-14 rounded-2xl bg-brew-800/50 flex items-center justify-center mx-auto mb-5">
-          <svg class="w-7 h-7 text-brew-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-7 h-7 text-brew-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
           </svg>
         </div>
         <p class="text-brew-300 font-medium mb-1">Žádné plánované akce</p>
-        <p class="text-brew-500 text-sm mb-5">Sledujte nás na Facebooku pro novinky.</p>
+        <p class="text-brew-400 text-sm mb-5">Sledujte nás na Facebooku pro novinky.</p>
         <a href="https://www.facebook.com/{{ config.extra.facebook }}" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brew-800/50 hover:bg-brew-700/50 text-tiger-400 hover:text-tiger-300 text-sm font-medium transition-all">
+           class="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-lg bg-brew-800/50 hover:bg-brew-700/50 text-tiger-400 hover:text-tiger-300 text-sm font-medium transition-all">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
           Facebook U Tygra
         </a>
@@ -362,11 +362,11 @@ window.FIREBASE_CONFIG = {
         <div class="flex flex-wrap gap-6 mt-8">
           <div class="text-center">
             <div class="text-3xl font-bold text-tiger-400">{{ config.extra.opening_hours }}</div>
-            <div class="text-brew-500 text-xs mt-1 uppercase tracking-wider">Denně</div>
+            <div class="text-brew-400 text-xs mt-1 uppercase tracking-wider">Denně</div>
           </div>
           <div class="text-center">
             <div class="text-3xl font-bold text-tiger-400">20</div>
-            <div class="text-brew-500 text-xs mt-1 uppercase tracking-wider">Míst v salónku</div>
+            <div class="text-brew-400 text-xs mt-1 uppercase tracking-wider">Míst v salónku</div>
           </div>
         </div>
       </div>
@@ -385,7 +385,7 @@ window.FIREBASE_CONFIG = {
             </div>
             <div>
               <div class="text-white font-semibold text-sm">{{ config.extra.address }}</div>
-              <div class="text-brew-500 text-xs">{{ config.extra.city }}</div>
+              <div class="text-brew-400 text-xs">{{ config.extra.city }}</div>
             </div>
           </div>
         </div>
@@ -417,13 +417,13 @@ window.FIREBASE_CONFIG = {
       <div class="flex items-center gap-1 glass rounded-lg p-1">
         <button @click="onBeerViewToggle('list')"
                 class="p-2.5 rounded-sm transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
-                :class="beerView === 'list' ? 'bg-tiger-500/20 text-tiger-400' : 'text-brew-500 hover:text-brew-300'"
+                :class="beerView === 'list' ? 'bg-tiger-500/20 text-tiger-400' : 'text-brew-400 hover:text-brew-300'"
                 aria-label="Seznam" title="Řádkový seznam">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <button @click="onBeerViewToggle('grid')"
                 class="p-2.5 rounded-sm transition-all min-w-[44px] min-h-[44px] flex items-center justify-center"
-                :class="beerView === 'grid' ? 'bg-tiger-500/20 text-tiger-400' : 'text-brew-500 hover:text-brew-300'"
+                :class="beerView === 'grid' ? 'bg-tiger-500/20 text-tiger-400' : 'text-brew-400 hover:text-brew-300'"
                 aria-label="Dlaždice" title="Dlaždice">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
         </button>
@@ -454,20 +454,19 @@ window.FIREBASE_CONFIG = {
          x-transition>
 
       <!-- Table header -->
-      <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-4 py-3 text-xs lg:text-sm text-brew-500 uppercase tracking-wider font-medium border-b border-brew-800/50 mb-1">
+      <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-4 py-3 text-xs lg:text-sm text-brew-400 uppercase tracking-wider font-medium border-b border-brew-800/50 mb-1">
         <div class="col-span-3">Název</div>
         <div class="col-span-3">Pivovar</div>
         <div class="col-span-2">Styl</div>
-        <div class="col-span-1 text-center"><a href="{{ get_url(path='glosar') }}#abv" class="hover:text-tiger-400 transition-colors">ALK</a></div>
-        <div class="col-span-1 text-center"><a href="{{ get_url(path='glosar') }}#ibu" class="hover:text-tiger-400 transition-colors">IBU</a></div>
+        <div class="col-span-1 text-center"><a href="{{ get_url(path='glosar') }}#abv" class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center hover:text-tiger-400 transition-colors">ALK</a></div>
+        <div class="col-span-1 text-center"><a href="{{ get_url(path='glosar') }}#ibu" class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center hover:text-tiger-400 transition-colors">IBU</a></div>
         <div class="col-span-2 text-right">Cena (0,5/0,3)</div>
       </div>
 
       <!-- Rows -->
       <template x-for="(beer, idx) in liveBeers" :key="'list-' + idx">
         <div class="beer-card glass rounded-lg mb-1 px-4 py-3 sm:grid sm:grid-cols-12 sm:gap-2 sm:items-center"
-             role="button" tabindex="0" @click="onBeerCardClick(beer)" @keydown.enter="onBeerCardClick(beer)" @keydown.space.prevent="onBeerCardClick(beer)"
-             :aria-label="(beer['nazev'] || '') + ' — ' + (beer['pivovar'] || '')">
+             @click="onBeerCardClick(beer)">
           <div class="col-span-3 hidden sm:block">
             <span class="text-white font-semibold text-sm lg:text-base" x-text="beer['nazev'] || ''"></span>
           </div>
@@ -475,7 +474,7 @@ window.FIREBASE_CONFIG = {
             <a x-show="breweryUrl(beer['pivovar'])"
                :href="breweryUrl(beer['pivovar'])" target="_blank" rel="noopener noreferrer"
                @click.stop="onBreweryClick(beer['pivovar'])"
-               class="text-tiger-400 hover:text-tiger-300 text-sm font-medium transition-colors inline-flex items-center gap-2">
+               class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 text-tiger-400 hover:text-tiger-300 text-sm font-medium transition-colors inline-flex items-center gap-2">
               <svg class="w-4 h-4 opacity-70" :class="'text-' + breweryIconColor(beer['pivovar']) + '-400'">
                 <use :href="`${window.BASE_URL}/img/brewery-icons.svg#icon-${breweryIcon(beer['pivovar'])}`"></use>
               </svg>
@@ -492,19 +491,19 @@ window.FIREBASE_CONFIG = {
           <div class="col-span-2 hidden sm:block">
             <a x-show="beer['styl']" :href="'#styl-' + slugify(beer['styl'])"
                @click.stop="onStyleFilterClick(slugify(beer['styl']))"
-               class="inline-block px-2 py-0.5 rounded-sm text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
+               class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center px-2 py-0.5 rounded-sm text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
                x-text="beer['styl'] || ''"></a>
           </div>
           <div class="col-span-1 text-center hidden sm:block">
-            <a href="{{ get_url(path='glosar') }}#abv" class="text-brew-300 text-sm font-mono hover:text-tiger-400 transition-colors" x-text="beer['abv'] || '—'" :class="beer['abv'] ? '' : 'text-brew-700 pointer-events-none'"></a>
+            <a href="{{ get_url(path='glosar') }}#abv" class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center text-brew-300 text-sm font-mono hover:text-tiger-400 transition-colors" x-text="beer['abv'] || '—'" :class="beer['abv'] ? '' : 'text-brew-400 pointer-events-none'"></a>
           </div>
           <div class="col-span-1 text-center hidden sm:block">
-            <a x-show="beer['ibu']" href="{{ get_url(path='glosar') }}#ibu" class="text-brew-300 text-sm font-mono hover:text-tiger-400 transition-colors" x-text="beer['ibu']"></a>
-            <span x-show="!beer['ibu']" class="text-brew-700 text-sm">—</span>
+            <a x-show="beer['ibu']" href="{{ get_url(path='glosar') }}#ibu" class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center text-brew-300 text-sm font-mono hover:text-tiger-400 transition-colors" x-text="beer['ibu']"></a>
+            <span x-show="!beer['ibu']" class="text-brew-400 text-sm">—</span>
           </div>
           <div class="col-span-2 text-right hidden sm:block">
             <span x-show="beer['cena']" class="text-white font-bold text-sm" x-text="beer['cena'] + ' Kč'"></span>
-            <span x-show="!beer['cena']" class="text-brew-700 text-sm">—</span>
+            <span x-show="!beer['cena']" class="text-brew-400 text-sm">—</span>
           </div>
           <!-- Mobile -->
           <div class="sm:hidden">
@@ -514,7 +513,7 @@ window.FIREBASE_CONFIG = {
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs text-brew-400">
               <a x-show="breweryUrl(beer['pivovar'])" :href="breweryUrl(beer['pivovar'])" target="_blank"
-                 class="text-tiger-400 hover:text-tiger-300 inline-flex items-center gap-1">
+                 class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 text-tiger-400 hover:text-tiger-300 inline-flex items-center gap-1">
                 <svg class="w-3 h-3 opacity-60" :class="'text-' + breweryIconColor(beer['pivovar']) + '-400'">
                   <use :href="`${window.BASE_URL}/img/brewery-icons.svg#icon-${breweryIcon(beer['pivovar'])}`"></use>
                 </svg>
@@ -527,9 +526,9 @@ window.FIREBASE_CONFIG = {
                 <span x-text="beer['pivovar']"></span>
               </span>
               <a x-show="beer['styl']" :href="'#styl-' + slugify(beer['styl'])"
-                 class="px-1.5 py-0.5 rounded-sm bg-tiger-500/10 text-tiger-300" x-text="beer['styl']"></a>
-              <span x-show="beer['abv']"><a href="{{ get_url(path='glosar') }}#abv" class="hover:text-tiger-400" x-text="beer['abv']"></a></span>
-              <span x-show="beer['ibu']"><a href="{{ get_url(path='glosar') }}#ibu" class="hover:text-tiger-400" x-text="beer['ibu'] + ' IBU'"></a></span>
+                 class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center px-1.5 py-0.5 rounded-sm bg-tiger-500/10 text-tiger-300" x-text="beer['styl']"></a>
+              <span x-show="beer['abv']"><a href="{{ get_url(path='glosar') }}#abv" class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center hover:text-tiger-400" x-text="beer['abv']"></a></span>
+              <span x-show="beer['ibu']"><a href="{{ get_url(path='glosar') }}#ibu" class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center hover:text-tiger-400" x-text="beer['ibu'] + ' IBU'"></a></span>
             </div>
           </div>
         </div>
@@ -542,8 +541,7 @@ window.FIREBASE_CONFIG = {
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         <template x-for="(beer, idx) in liveBeers" :key="'grid-' + idx">
           <div class="beer-card glass rounded-xl p-5"
-               role="button" tabindex="0" @click="onBeerCardClick(beer)" @keydown.enter="onBeerCardClick(beer)" @keydown.space.prevent="onBeerCardClick(beer)"
-               :aria-label="(beer['nazev'] || '') + ' — ' + (beer['pivovar'] || '')">
+               @click="onBeerCardClick(beer)">
             <div class="flex items-start justify-between mb-2">
               <h3 class="text-base font-semibold text-white leading-tight flex-1 mr-2" x-text="beer['nazev'] || ''"></h3>
               <span x-show="beer['cena']" class="text-white font-bold text-sm shrink-0" x-text="beer['cena'] + ' Kč'"></span>
@@ -552,7 +550,7 @@ window.FIREBASE_CONFIG = {
               <a x-show="breweryUrl(beer['pivovar'])"
                  :href="breweryUrl(beer['pivovar'])" target="_blank" rel="noopener noreferrer"
                  @click.stop="onBreweryClick(beer['pivovar'])"
-                 class="text-tiger-400 hover:text-tiger-300 text-sm font-medium transition-colors inline-flex items-center gap-2">
+                 class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 text-tiger-400 hover:text-tiger-300 text-sm font-medium transition-colors inline-flex items-center gap-2">
                 <svg class="w-4 h-4 opacity-70" :class="'text-' + breweryIconColor(beer['pivovar']) + '-400'">
                   <use :href="`${window.BASE_URL}/img/brewery-icons.svg#icon-${breweryIcon(beer['pivovar'])}`"></use>
                 </svg>
@@ -569,14 +567,14 @@ window.FIREBASE_CONFIG = {
             <div class="flex items-center flex-wrap gap-2 pt-2 border-t border-brew-700/30">
               <a x-show="beer['styl']" :href="'#styl-' + slugify(beer['styl'])"
                  @click.stop="onStyleFilterClick(slugify(beer['styl']))"
-                 class="px-2 py-0.5 rounded-sm text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
+                 class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center px-2 py-0.5 rounded-sm text-xs font-bold bg-tiger-500/10 text-tiger-300 hover:bg-tiger-500/20 transition-colors"
                  x-text="beer['styl'] || ''"></a>
               <a x-show="beer['abv']" href="{{ get_url(path='glosar') }}#abv"
-                 class="text-brew-300 text-xs font-mono hover:text-tiger-400 transition-colors"
+                 class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center text-brew-300 text-xs font-mono hover:text-tiger-400 transition-colors"
                  x-text="beer['abv']"></a>
               <a x-show="beer['ibu']" href="{{ get_url(path='glosar') }}#ibu"
-                 class="text-brew-300 text-xs font-mono hover:text-tiger-400 transition-colors">
-                <span x-text="beer['ibu']"></span> <span class="text-brew-500">IBU</span>
+                 class="min-h-11 min-w-11 md:min-h-6 md:min-w-6 inline-flex items-center justify-center text-brew-300 text-xs font-mono hover:text-tiger-400 transition-colors">
+                <span x-text="beer['ibu']"></span> <span class="text-brew-400">IBU</span>
               </a>
             </div>
           </div>
@@ -590,14 +588,14 @@ window.FIREBASE_CONFIG = {
     </div>
 
     <div class="text-center mt-6">
-      <p class="text-brew-600 text-xs">
+      <p class="text-brew-400 text-xs">
         Data se automaticky synchronizují z naší interní tabule. Nabídka se pravidelně obměňuje.
       </p>
     </div>
 
     <!-- Link to glossary -->
     <div class="mt-8 text-center">
-      <a href="{{ get_url(path='glosar') }}" class="inline-flex items-center gap-2 px-5 py-2.5 glass rounded-lg text-brew-300 hover:text-tiger-400 text-sm font-medium transition-all hover:bg-white/5">
+      <a href="{{ get_url(path='glosar') }}" class="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 glass rounded-lg text-brew-300 hover:text-tiger-400 text-sm font-medium transition-all hover:bg-white/5">
         Pivní styly a glosář &rarr;
       </a>
     </div>
@@ -669,9 +667,9 @@ window.FIREBASE_CONFIG = {
             <button @click="onFoodTabSwitch(tab.key)"
                     role="tab" :id="'tab-' + tab.key" :aria-controls="'panel-food-' + tab.key"
                     :aria-selected="activeFoodTab === tab.key"
-                    class="px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200"
+                    class="min-h-11 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200"
                     :class="activeFoodTab === tab.key
-                      ? 'bg-tiger-500 text-white shadow-lg shadow-tiger-500/20'
+                      ? 'bg-tiger-700 text-white shadow-lg shadow-tiger-500/20'
                       : 'text-brew-400 hover:text-white hover:bg-white/5'"
                     x-text="tab.label">
             </button>
@@ -686,17 +684,17 @@ window.FIREBASE_CONFIG = {
                  @mouseenter="onFoodItemView(item)">
               <div class="flex-1 mr-4">
                 <h3 class="text-base font-semibold text-white group-hover:text-tiger-400 transition-colors" x-text="item.name"></h3>
-                <p class="text-brew-500 text-sm mt-0.5" x-text="item.desc" x-show="item.desc"></p>
-                <span class="text-brew-600 text-xs" x-text="item.weight" x-show="item.weight"></span>
+                <p class="text-brew-400 text-sm mt-0.5" x-text="item.desc" x-show="item.desc"></p>
+                <span class="text-brew-400 text-xs" x-text="item.weight" x-show="item.weight"></span>
               </div>
               <div class="shrink-0 text-right">
                 <span class="text-white font-bold text-xl" x-text="item.price"></span>
-                <span class="text-brew-500 text-sm ml-0.5">Kč</span>
+                <span class="text-brew-400 text-sm ml-0.5">Kč</span>
               </div>
             </div>
           </template>
           <template x-if="filteredFood.length === 0">
-            <div class="col-span-full text-center py-8 text-brew-500">
+            <div class="col-span-full text-center py-8 text-brew-400">
               <p>Žádné položky v této kategorii.</p>
             </div>
           </template>
@@ -705,7 +703,7 @@ window.FIREBASE_CONFIG = {
     </template>
 
     <div class="text-center mt-10">
-      <p class="text-brew-600 text-sm">Aktuální nabídka se může lišit. Kompletní menu k nahlédnutí u baru.</p>
+      <p class="text-brew-400 text-sm">Aktuální nabídka se může lišit. Kompletní menu k nahlédnutí u baru.</p>
     </div>
   </div>
 </section>
@@ -778,7 +776,7 @@ window.FIREBASE_CONFIG = {
 
     <div class="text-center">
       <a href="tel:{{ config.extra.phone_ops }}"
-         class="inline-flex items-center gap-3 px-7 py-3.5 bg-tiger-500 hover:bg-tiger-600 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/20 hover:shadow-tiger-500/40">
+         class="inline-flex items-center gap-3 px-7 py-3.5 bg-tiger-700 hover:bg-tiger-800 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/20 hover:shadow-tiger-500/40">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
         </svg>
@@ -827,7 +825,7 @@ window.FIREBASE_CONFIG = {
           </li>
         </ul>
         <a href="tel:{{ config.extra.phone_ops }}"
-           class="inline-flex items-center gap-2 px-6 py-3 bg-tiger-500 hover:bg-tiger-600 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/20 w-full justify-center">
+           class="inline-flex items-center gap-2 px-6 py-3 bg-tiger-700 hover:bg-tiger-800 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-tiger-500/20 w-full justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
           </svg>
@@ -928,7 +926,7 @@ window.FIREBASE_CONFIG = {
         <img :src="galleryItems[lightboxIdx]?.src" :alt="galleryItems[lightboxIdx]?.alt"
              class="max-h-[85vh] w-auto mx-auto rounded-lg shadow-2xl object-contain">
         <p id="lightbox-caption" class="text-center text-brew-300 text-sm mt-3 font-medium" x-text="galleryItems[lightboxIdx]?.alt"></p>
-        <p class="text-center text-brew-600 text-xs mt-1" x-text="(lightboxIdx + 1) + ' / ' + galleryItems.length"></p>
+        <p class="text-center text-brew-400 text-xs mt-1" x-text="(lightboxIdx + 1) + ' / ' + galleryItems.length"></p>
       </div>
       <button @click="closeLightbox()" class="absolute top-4 right-4 z-20 p-2 text-brew-400 hover:text-white bg-black/50 hover:bg-black/70 rounded-lg transition-colors focus:ring-2 focus:ring-tiger-500 focus:outline-hidden" aria-label="Zavřít galerii">
         <svg class="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -993,7 +991,7 @@ window.FIREBASE_CONFIG = {
               </div>
             </template>
           </div>
-          <p class="text-brew-600 text-xs mt-3">* Flexibilní dle hostů. Rezervace i mimo otevírací dobu.</p>
+          <p class="text-brew-400 text-xs mt-3">* Flexibilní dle hostů. Rezervace i mimo otevírací dobu.</p>
         </div>
 
         <!-- Phone -->
@@ -1001,13 +999,13 @@ window.FIREBASE_CONFIG = {
           <a href="tel:{{ config.extra.phone_bar }}"
              @click="onPhoneClick('bar')"
              class="glass rounded-xl p-4 transition-all group block text-center hover:border-tiger-500/15">
-            <div class="text-brew-500 text-xs font-medium mb-1 uppercase tracking-wider">Bar</div>
+            <div class="text-brew-400 text-xs font-medium mb-1 uppercase tracking-wider">Bar</div>
             <div class="text-white font-bold text-lg group-hover:text-tiger-400 transition-colors">776 140 840</div>
           </a>
           <a href="tel:{{ config.extra.phone_ops }}"
              @click="onPhoneClick('operations')"
              class="glass rounded-xl p-4 transition-all group block text-center hover:border-tiger-500/15">
-            <div class="text-brew-500 text-xs font-medium mb-1 uppercase tracking-wider">Provoz</div>
+            <div class="text-brew-400 text-xs font-medium mb-1 uppercase tracking-wider">Provoz</div>
             <div class="text-white font-bold text-lg group-hover:text-tiger-400 transition-colors">777 935 052</div>
           </a>
         </div>
@@ -1021,10 +1019,10 @@ window.FIREBASE_CONFIG = {
             </svg>
           </div>
           <div class="flex-1">
-            <div class="text-brew-500 text-xs font-medium uppercase tracking-wider">Facebook</div>
+            <div class="text-brew-400 text-xs font-medium uppercase tracking-wider">Facebook</div>
             <div class="text-white font-semibold group-hover:text-tiger-400 transition-colors">{{ config.extra.facebook }}</div>
           </div>
-          <svg class="w-4 h-4 text-brew-600 group-hover:text-tiger-400 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-brew-400 group-hover:text-tiger-400 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
           </svg>
         </a>
@@ -1055,7 +1053,7 @@ window.FIREBASE_CONFIG = {
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-90"
         @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-        class="fixed bottom-20 right-6 z-50 w-12 h-12 bg-tiger-500 hover:bg-tiger-600 text-white rounded-xl shadow-lg shadow-tiger-500/20 flex items-center justify-center transition-all hover:-translate-y-0.5"
+        class="fixed bottom-20 right-6 z-50 w-12 h-12 bg-tiger-700 hover:bg-tiger-800 text-white rounded-xl shadow-lg shadow-tiger-500/20 flex items-center justify-center transition-all hover:-translate-y-0.5"
         aria-label="Nahoru">
   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
