@@ -38,3 +38,5 @@ credentials*
 node_modules/
 test-results/
 playwright-report/
+.ai/local/
+.ai/repo/**/.tmp.*

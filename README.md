@@ -782,3 +782,7 @@ MIT
 - GitHub: [github.com/korczis](https://github.com/korczis)
 - LinkedIn: [linkedin.com/in/korczis](https://linkedin.com/in/korczis)
 - Provozovatel: KONOVO s.r.o., ICO 17846927
+
+## AI agents
+
+This repository is supervised by Majordomus. An agent starts at [AGENTS.md](AGENTS.md).
