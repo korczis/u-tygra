@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('Hlavní stránka', () => {
   test.beforeEach(async ({ page }) => {
@@ -67,15 +67,21 @@ test.describe('Na čepu sekce', () => {
     await expect(page.getByText('Pivní styly')).toBeVisible();
   });
 
-  test('glossary section exists', async ({ page }) => {
+  // The glossary moved from the beer section to its own page, /glosar/.
+  test('beer section links to the glossary', async ({ page }) => {
     await page.goto('/#na-cepu');
-    await expect(page.getByText('Glosář pivních pojmů')).toBeVisible();
+    await expect(page.locator('#na-cepu a[href*="/glosar"]').first()).toBeAttached();
   });
 
-  test('glossary search input works', async ({ page }) => {
-    await page.goto('/#na-cepu');
-    const searchInput = page.locator('input[placeholder*="glosáři"]');
-    await expect(searchInput).toBeVisible();
+  test('glossary page has its heading and a working category filter', async ({ page }) => {
+    await page.goto('/glosar/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Glosář pivních pojmů');
+    const filter = page.getByRole('group', { name: 'Filtr kategorií' });
+    const hops = filter.getByRole('button', { name: 'Chmely' });
+    await hops.click();
+    await expect(hops).toHaveAttribute('aria-pressed', 'true');
+    const all = filter.getByRole('button', { name: 'Vše' });
+    await expect(all).toHaveAttribute('aria-pressed', 'false');
   });
 });
 

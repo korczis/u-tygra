@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Helper: login via local fallback and wait for admin content
 async function loginAndWait(page) {
@@ -20,6 +20,12 @@ test.describe('Admin stránka', () => {
   test('has Firebase config', async ({ page }) => {
     const hasFirebase = await page.evaluate(() => !!(window as any).FIREBASE_CONFIG);
     expect(hasFirebase).toBe(true);
+  });
+
+  test('loads no analytics, so no consent banner covers the edit dialogs', async ({ page }) => {
+    const hasGtag = await page.evaluate(() => typeof (window as any).gtag);
+    expect(hasGtag).toBe('undefined');
+    await expect(page.locator('#charlie-privacy-banner')).toHaveCount(0);
   });
 
   test('login button is visible', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('Accessibility', () => {
   test('main page has lang=cs', async ({ page }) => {

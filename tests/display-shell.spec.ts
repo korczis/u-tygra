@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page } from './fixtures';
 
 // The Flowbite Pro shell on the full-screen displays: in the markup, hidden on the display,
 // opened by staff with the M key or ?shell=1.
@@ -54,5 +54,97 @@ for (const path of ['/kiosk/', '/vyveska/']) {
       await page.keyboard.press('Escape');
       await expect(navbar).toBeHidden();
     });
+
+    test('opening focuses the drawer toggle; closing leaves no focus on hidden controls', async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.waitForSelector('#beer-table', { timeout: 10000 });
+      await page.keyboard.press('m');
+      const toggle = page.locator('#display-navbar [data-drawer-toggle]').first();
+      await expect(toggle).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#display-navbar')).toBeHidden();
+      const inShell = await page.evaluate(() => {
+        const el = document.activeElement;
+        return !!el && !!el.closest('#display-navbar, #display-sidebar');
+      });
+      expect(inShell).toBe(false);
+    });
+
+    test('repeated open and close are no-ops', async ({ page }) => {
+      await page.goto(path);
+      await page.waitForSelector('#beer-table', { timeout: 10000 });
+      await page.keyboard.press('Escape'); // closing a closed shell
+      await expect(page.locator('#display-navbar')).toBeHidden();
+      await page.evaluate(() => {
+        (window as any).displayShell.open();
+        (window as any).displayShell.open(); // opening an open shell
+      });
+      await expect(page.locator('#display-navbar')).toBeVisible();
+    });
+
+    test('a TV remote that sends only keyCode toggles the shell', async ({ page }) => {
+      await page.goto(path);
+      await page.waitForSelector('#beer-table', { timeout: 10000 });
+      await page.evaluate(() => {
+        const ev = new KeyboardEvent('keydown', { bubbles: true });
+        Object.defineProperty(ev, 'keyCode', { get: () => 77 });
+        document.dispatchEvent(ev);
+      });
+      await expect(page.locator('#display-navbar')).toBeVisible();
+    });
+
+    test('touch re-arms the idle timer', async ({ page }) => {
+      await page.clock.install();
+      await page.goto(path + '?shell=1');
+      await page.clock.fastForward(50_000);
+      await page.evaluate(() => document.dispatchEvent(new Event('touchstart')));
+      await page.clock.fastForward(50_000);
+      await expect(page.locator('#display-navbar')).toBeVisible();
+    });
+
+    test('opens on a body without classes and closes without Flowbite', async ({ page }) => {
+      await page.goto(path);
+      await page.waitForSelector('#beer-table', { timeout: 10000 });
+      await page.evaluate(() => {
+        document.body.className = '';
+        (window as any).displayShell.open();
+      });
+      await expect(page.locator('#display-navbar')).toBeVisible();
+      await page.evaluate(() => { delete (window as any).FlowbiteInstances; });
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#display-navbar')).toBeHidden();
+    });
+
+    test('activity keeps the shell open and a minute of idleness closes it', async ({ page }) => {
+      await page.clock.install();
+      await page.goto(path + '?shell=1');
+      const navbar = page.locator('#display-navbar');
+      await expect(navbar).toBeVisible();
+      await page.clock.fastForward(50_000);
+      await page.keyboard.press('ArrowDown'); // any key other than M and Escape re-arms the timer
+      await page.clock.fastForward(50_000);
+      await expect(navbar).toBeVisible();
+      await page.clock.fastForward(11_000);
+      await expect(navbar).toBeHidden();
+    });
+
+    test('without the Tailwind build the shell stays shut over the beer list', async ({ page }) => {
+      await page.route('**/css/tailwind.css', (route) => route.abort());
+      await page.goto(path + '?shell=1');
+      await page.waitForSelector('#beer-table', { timeout: 10000 });
+      await expect(page.locator('#display-navbar')).toBeHidden();
+      expect(await page.evaluate(() => document.body.classList.contains('shell-open'))).toBe(false);
+    });
   });
 }
+
+test('the shell script is inert on a page without the shell', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/glosar/');
+  await page.addScriptTag({ url: '/js/display-shell.js' });
+  expect(await page.evaluate(() => typeof (window as any).displayShell)).toBe('undefined');
+  expect(errors).toEqual([]);
+});

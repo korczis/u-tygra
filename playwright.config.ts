@@ -2,6 +2,10 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  // tests/firebase/ (emulators, npm run test:rules) and tests/coverage/ (npm run test:gate)
+  // are node:test suites; tests/production/ runs against the deployed site
+  // (playwright.production.config.ts)
+  testIgnore: ['**/firebase/**', '**/coverage/**', '**/production/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

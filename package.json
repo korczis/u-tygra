@@ -8,11 +8,18 @@
     "watch:css": "tailwindcss -i styles/tailwind.css -o static/css/tailwind.css --watch",
     "test": "npx playwright test",
     "test:headed": "npx playwright test --headed",
-    "test:ui": "npx playwright test --ui"
+    "test:ui": "npx playwright test --ui",
+    "test:coverage": "rm -rf test-results/coverage && E2E_COVERAGE=test-results/coverage playwright test && node tests/coverage/coverage.mjs --browser test-results/coverage",
+    "test:gate": "node --test tests/coverage/coverage.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-u-tygra 'node --test tests/firebase/rules.test.mjs'"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@firebase/rules-unit-testing": "4.0.1",
     "@playwright/test": "^1.58.2",
     "@tailwindcss/cli": "^4.3.3",
+    "firebase": "11.10.0",
+    "firebase-tools": "14.27.0",
     "flowbite": "^4.0.2",
     "tailwindcss": "^4.3.3"
   }
