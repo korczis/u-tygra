@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Pre-push hook for Pivnice U Tygra
+# Majordomus: refuse a push while a supervised task is open and unfinished
+
+majordomus finish --check || exit $?

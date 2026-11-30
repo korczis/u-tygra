@@ -93,4 +93,8 @@ if [ -n "$STAGED_JS" ]; then
   echo "  UTF-8 doctrine: PASS"
 fi
 
+# Majordomus supervision: the .ai/ layer must be consistent and wired
+echo "[majordomus] doctor..."
+MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?
+
 echo "=== All quality gates passed (6/6) ==="

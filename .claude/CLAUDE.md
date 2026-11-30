@@ -144,7 +144,7 @@ All user-facing text MUST use proper Czech diacritics (hacky, carky):
 - Světlý ležák, Tmavý ležák, Pšeničné, Nefiltrované
 - Žatecký chmel, Řemeslné pivo
 
-In JavaScript use Unicode escapes when needed: `\u010d` = č, `\u0159` = ř, `\u017e` = ž, `\u0161` = š, etc.
+In JavaScript write the characters directly as UTF-8 (ě, š, č, ř, ž, ...); `\uXXXX` escapes in `static/js/*.js` are refused by the pre-commit hook (rule `project.czech-utf8-diacritics`).
 
 ## Dual Deployment
 
@@ -178,3 +178,34 @@ make aiad-status           # Ecosystem overview
 make aiad-agents           # List agents
 make aiad-commands         # List commands
 ```
+
+<!-- majordomus:begin 9a1caad5b518 f2d9a1017395dba3 -->
+# CLAUDE.md
+
+Claude Code bootstrap. The repository's provider-neutral AI context lives under
+[`.ai/`](.ai/); nothing specific to Claude is needed here.
+
+Read `README.md`, then [`.ai/README.md`](.ai/README.md), and follow its
+discovery protocol: the effective rules under `.ai/repo/rules/` with their
+dependencies, the workflows and knowledge the task needs, and never `.ai/local/`.
+
+Before working under a path, run `majordomus context resolve <path>` (or read the
+`README.md` chain from `.ai/` down to that directory): each document adds to its
+ancestors and the nearest one does not replace them. A provider's own nested-file
+loading is an optimisation; the Majordomus resolution is what applies.
+
+This repository is supervised by Majordomus. Run `majordomus context` before working;
+the task lifecycle is `.ai/repo/workflows/task-lifecycle.md`; the default profile is
+`implementation`. `AGENTS.md` carries the same bootstrap for every
+other worker, and a rule that exists in one of these files and not in `.ai/` is a bug.
+
+Linked git worktrees of this repository live at `<repository>-wt/<branch>` — the primary
+checkout's sibling named with `-wt`, then the branch name with its hierarchy kept — derived
+from git and never chosen or registered; the primary checkout hosts the trunk. Before
+implementing, run `majordomus worktree` to see which branch and worktree you are in and
+whether that is where the branch belongs; start new work with `majordomus worktree create
+<branch>` and continue in the path it prints; bring a misplaced worktree home with
+`majordomus worktree migrate` rather than continuing where you are. `majordomus worktree
+guard` refuses a feature branch committed elsewhere wherever the pre-commit hook asks it;
+the policy's `enforcement` says whether it does, and `majordomus doctor` proves the wiring.
+<!-- majordomus:end -->
