@@ -51,5 +51,10 @@ None is recorded.
 
 ## Consequences
 
-- Forgetting the cache rename ships a fix that returning visitors do not see.
+- As deployed, the worker is registered from `/js/sw.js`, so its scope is `/u-tygra/js/` and it
+  controls no page (measured in production on 2026-11-30): none of the behaviour above reaches
+  visitors, and the cache renames changed nothing. Serving it from the site root would switch it
+  on for every visitor and is a change of its own (`knowledge/curated/gotchas.md`).
+- Forgetting the cache rename would ship a fix that returning visitors do not see, once the
+  worker controls pages.
 - `tests/template-consistency.sh` refuses root-absolute asset URLs in `static/*.html`.

@@ -44,8 +44,12 @@ Firebase for the spreadsheet (1743322, adr-0002).
 ## Decision
 
 - Firestore collections `events`, `photos` (and `food`, still declared) are public-read and
-  writable by any authenticated user; `settings` is authenticated read and write
-  (`firestore.rules`).
+  writable only by staff: a signed-in user with a document `admins/{uid}`, which no client can
+  write (Firebase console or Admin SDK only). `settings/announcement` is public-read; the rest
+  of `settings` is staff-only. Storage `photos/` and `events/{eventId}/` take staff image uploads
+  under 10 MB (`firestore.rules`, `storage.rules`, `tests/firebase/rules.test.mjs`). Until
+  0ef7d5f any signed-in Google account could write, and the announcement was invisible to the
+  public pages.
 - Staff sign in with Google through Firebase Authentication (`signInWithPopup`) on `/admin/`,
   which no navigation links to (`content/admin.md`, `extra.hidden = true`).
 - The public pages read with the modular SDK (`loadFirebaseData()` in `app.js`, and
