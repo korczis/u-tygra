@@ -123,3 +123,17 @@ test.describe('Kontakt sekce', () => {
     await expect(page.getByText('Otevírací doba')).toBeVisible();
   });
 });
+
+test('every glossary term page describes itself as a schema.org DefinedTerm', async ({ page }) => {
+  await page.goto('/glosar/abv/');
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const terms = blocks.map((b) => JSON.parse(b)).filter((d) => d['@type'] === 'DefinedTerm');
+  expect(terms).toHaveLength(1);
+  expect(terms[0]).toMatchObject({
+    name: 'ABV',
+    alternateName: 'Alcohol by Volume',
+    inLanguage: 'cs',
+    inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Glosář pivních pojmů' },
+  });
+  expect(terms[0].url).toMatch(/\/glosar\/abv\/$/);
+});

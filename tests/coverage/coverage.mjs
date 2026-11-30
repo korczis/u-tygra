@@ -158,7 +158,16 @@ export function exemptions(source, root = ROOT) {
   return { exempt, bad };
 }
 
-/** The code lines inside the inline (no src) <script> blocks of an HTML file. */
+// A <script> runs JavaScript when it has no type or a JavaScript one; ld+json and other data
+// blocks are not code.
+const JS_TYPE = /^(?:|module|text\/javascript|application\/javascript|text\/ecmascript)$/i;
+
+function runsJavaScript(attributes) {
+  const t = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attributes);
+  return JS_TYPE.test(t ? (t[1] ?? t[2] ?? t[3]).trim() : '');
+}
+
+/** The code lines inside the inline (no src) JavaScript <script> blocks of an HTML file. */
 export function inlineScriptLines(source) {
   const lines = source.split('\n');
   const out = new Set();
@@ -166,7 +175,8 @@ export function inlineScriptLines(source) {
   lines.forEach((text, i) => {
     if (open < 0) {
       const m = /<script\b([^>]*)>/i.exec(text);
-      if (m && !/\bsrc\s*=/i.test(m[1]) && !/<\/script>/i.test(text.slice(m.index))) open = i;
+      const inline = m && !/\bsrc\s*=/i.test(m[1]) && runsJavaScript(m[1]);
+      if (inline && !/<\/script>/i.test(text.slice(m.index))) open = i;
       return;
     }
     if (/<\/script>/i.test(text)) {

@@ -156,12 +156,24 @@ zola build
 
 Vysledek se vygeneruje do `public/`. Production build s minifikaci HTML.
 
-### 6. (Volitelne) Nastavit E2E testy
+### 6. Testy a brány kvality (vynucené v CI před každým deployem)
 
 ```bash
-npm install              # Nainstaluje Playwright
-npx playwright install   # Stahnout browsery (Chromium, Firefox, WebKit)
+npm ci                              # Playwright, Tailwind/Flowbite build, axe, Firebase emulátory
+npx playwright install chromium     # Prohlížeč pro E2E testy
+make verify                         # quality-check + coverage + design-kit (vše, co hlídá CI)
+make coverage                       # E2E v Chromiu + odmítne změněný řádek JS, který žádný test nespustil
+make design-kit                     # Flowbite Pro kit + licence (majordomus design kit/licence)
+npm run test:gate                   # regresní testy samotné coverage brány
+npm run test:rules                  # pravidla Firestore/Storage v emulátorech (vyžaduje Javu)
+npx playwright test tests/responsive.spec.ts   # 320–1920 px, 44px cíle, axe WCAG 2.2 AA
+PRODUCTION_URL=https://korczis.github.io/u-tygra \
+  npx playwright test --config playwright.production.config.ts   # ověření nasazeného webu
 ```
+
+Specy importují `test`/`expect` z `tests/fixtures.ts` (ne z `@playwright/test`): fixture
+zaznamenává pokrytí, které brána čte. Pravidla: `.ai/repo/rules/project/`, přehled
+`.ai/repo/knowledge/curated/testing-and-quality-gates.md`.
 
 ### Rychly start (TL;DR)
 
@@ -274,7 +286,7 @@ u-tygra/
 │   ├── js/
 │   │   ├── app.js                # Hlavni Alpine.js aplikace (~1600 radku)
 │   │   ├── admin.js              # Admin panel (Firebase CRUD)
-│   │   ├── csv-worker.js         # Web Worker pro CSV parsing
+│   │   ├── csv-worker.js         # Web Worker pro CSV (nepoužívá se)
 │   │   ├── sw.js                 # Service Worker (cache strategie)
 │   │   ├── performance.js        # Core Web Vitals monitoring
 │   │   ├── promos.js             # Promocni data
@@ -406,18 +418,17 @@ frame-src:   'self' www.google.com *.google.com *.firebaseapp.com
 Nabidka piv se nacita z **Google Sheets** publikovaneho jako CSV:
 
 ```
-Google Sheets (CSV) ──fetch()──> CSVWorkerManager ──Web Worker──> liveBeers[] + announcement
-                                       │
-                                       └── fallback: main-thread parseCSVFallback()
+Google Sheets (CSV) ──fetch()──> parseBeerCSV() (hlavní vlákno) ──> liveBeers[] + announcement
 ```
 
 ### Jak to funguje
 
-1. `fetch()` v `app.js` stahne CSV z Google Sheets endpointu
-2. `CSVWorkerManager` odesle data do `csv-worker.js` (Web Worker, off-main-thread)
-3. Pokud Worker selze, `parseCSVFallback()` parsuje na main threadu
-4. Zparsovana data naplni `liveBeers[]` a `announcement` v Alpine.js stavu
-5. Auto-refresh: kazdych 90 sekund (kiosk/vyveska)
+1. `app.js` stáhne CSV z Google Sheets hned při načtení (eager preload) a zparsuje ho
+   funkcí `parseBeerCSV()` na hlavním vlákně.
+2. Data naplní `liveBeers[]` a `announcement` ve stavu Alpine.js; další obnovy stahují znovu.
+3. `CSVWorkerManager` (`csv-worker.js`) se vytváří, ale nic ho nevolá.
+4. Mapování sloupců žije v pěti kopiích parseru (pravidlo `project.beer-data-contract`).
+5. Auto-refresh: kiosk každých 10 s, vývěska každých 90 s.
 
 ### CSV format
 
@@ -448,7 +459,7 @@ Specialni stranka pro zobrazeni na TV v hospode:
 - **Zero dependencies** — zadny Alpine.js, zadne ES6+, zadne moduly
 - **ES5 kompatibilni** — funguje na starych Smart TV (JVC, Samsung Tizen, LG webOS)
 - **Fullscreen** — 100vh, zadny header/footer
-- **Auto-refresh** — data se obnovuji kazdych 90 sekund
+- **Auto-refresh** — vývěska každých 90 s, kiosk každých 10 s
 - **Anti-burn-in** — subtilni 2px posun kazdych 120 sekund (prevence vypaleni displeje)
 - **Adaptivni fonty** — velikost se prizpusobi poctu piv a rozliseni TV
 - **Standalone** — neextenduje `base.html`, kompletne samostatna sablona
@@ -482,7 +493,7 @@ Kazdy termin ma:
 - Detailni obsah s tabulkami a historickym kontextem
 - Cross-reference linky na souvisejici pojmy (186 inline linku)
 - OG/Twitter meta tagy pro sdileni
-- Schema.org structured data (DefinedTerm + BreadcrumbList)
+- Schema.org structured data (DefinedTerm v sadě DefinedTermSet + BreadcrumbList)
 
 ---
 
@@ -508,15 +519,19 @@ Firebase-based admin rozhrani pro spravu obsahu:
 
 ### Firebase setup
 
+Zapisovat smí jen personál: přihlášený uživatel s dokumentem `admins/{uid}` ve Firestore.
+Ten jde vytvořit jen ve Firebase Console (klient ho zapsat nemůže), takže repozitář nikoho
+nejmenuje. Pořadí při nasazení pravidel:
+
+1. Firebase Console → Authentication → Users: zkopírovat UID člena personálu.
+2. Firestore → kolekce `admins` → dokument s ID = UID (obsah libovolný, např. `{note: "..."}`).
+3. Teprve potom nasadit pravidla:
+
 ```bash
-# Nainstalovat Firebase CLI
-npm install -g firebase-tools
-
-# Prihlasit se
-firebase login
-
-# Nasadit pravidla
-firebase deploy --only firestore:rules,storage
+npm ci
+npm run test:rules                                              # nejdřív v emulátorech
+npx firebase login                                              # jednorázově
+npx firebase deploy --only firestore:rules,storage --project u-tygra
 ```
 
 V [Firebase Console](https://console.firebase.google.com/project/u-tygra):
@@ -565,9 +580,12 @@ Progressive Web App s plnou offline podporou:
 | **Network-first** | HTML, Google Sheets CSV, GTM |
 | **Offline fallback** | `offline.html` + `offline-placeholder.svg` |
 
-- Cache: `u-tygra-v9.0.0`
-- Pre-cache: `style.css`, `app.js`, `performance.js`, klicove obrazky
-- `skipWaiting()` pro okamzitou aktivaci
+- Cache: `u-tygra-v9.1.0`
+- Pre-cache: `tailwind.css`, `style.css`, `app.js`, `performance.js`, klíčové obrázky
+- `skipWaiting()` pro okamžitou aktivaci
+- **Pozor:** worker je registrovaný z `/js/sw.js`, jeho scope je `/u-tygra/js/` a neřídí žádnou
+  stránku (změřeno v produkci 2026-11-30). Strategie výše se tedy návštěvníků netýkají; přesun
+  do kořene webu je samostatná změna (`.ai/repo/knowledge/curated/gotchas.md`).
 
 ---
 

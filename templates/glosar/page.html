@@ -3,6 +3,27 @@
 {% block body_tag %}<body class="bg-brew-950 text-brew-100 font-body antialiased">{% endblock %}
 {% block preloads %}{% endblock %}
 {% block app_script %}{% endblock %}
+{% block head %}
+{%- set glossary = get_section(path="glosar/_index.md") -%}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "DefinedTerm",
+  "@id": page.permalink ~ "#term",
+  "name": page.title,
+  "alternateName": page.extra.en | default(value=""),
+  "description": page.description | default(value=""),
+  "url": page.permalink,
+  "inLanguage": "cs",
+  "inDefinedTermSet": {
+    "@type": "DefinedTermSet",
+    "@id": glossary.permalink ~ "#set",
+    "name": glossary.title,
+    "url": glossary.permalink
+  }
+} | json_encode() | safe }}
+</script>
+{% endblock %}
 {% block title %}{{ page.title }}{% if page.extra.en is defined and page.extra.en %} ({{ page.extra.en }}){% endif %} — Glosář{% endblock %}
 {% block meta_title %}{{ page.title }}{% if page.extra.en is defined and page.extra.en %} ({{ page.extra.en }}){% endif %} | Glosář | Pivnice U Tygra{% endblock %}
 {% block meta_description %}{{ page.description | default(value=page.title ~ " — pivní termín z glosáře Pivnice U Tygra. Definice, kontext a souvislosti.") }}{% endblock %}

@@ -147,3 +147,15 @@ test('two tests that each ran one branch of a line cover it together', () => {
   write('two.json', 'a();');
   assert.deepEqual(browserCoverage(dir, root).get('static/js/m.js').uncovered, []);
 });
+
+test('ld+json and other data blocks are not judged as code', () => {
+  const html = [
+    '<script type="application/ld+json">',
+    '{ "@type": "DefinedTerm" }',
+    '</script>',
+    '<script type="module">',
+    '  run();',
+    '</script>',
+  ].join('\n');
+  assert.deepEqual([...inlineScriptLines(html)], [5]);
+});
