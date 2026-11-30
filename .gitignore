@@ -40,3 +40,6 @@ test-results/
 playwright-report/
 .ai/local/
 .ai/repo/**/.tmp.*
+
+# Firebase emulator logs
+*-debug.log

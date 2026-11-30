@@ -1,14 +1,20 @@
 # U Tygra - AIAD Quality Gates Pipeline
-# Validates content, build, HTML, SEO, accessibility, performance, security, and links
-# Deployment is handled by pages.yml - this pipeline is quality-only
+# Validates content, build, HTML, SEO, accessibility, links, the end-to-end suite with the
+# new-code coverage gate, and the Flowbite Pro kit and licence. Runs on pull requests and is
+# called by pages.yml on every push to main, whose deploy waits for it: a red gate ships nothing.
 
 name: AIAD Quality Gates
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
+    secrets:
+      MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO:
+        required: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -277,6 +283,131 @@ jobs:
           echo "::endgroup::"
         continue-on-error: true
 
+  # Phase 3b: End-to-end tests in real Chromium, and every changed line of static/js run by them
+  # (rule project.new-code-tested)
+  e2e-tests:
+    name: "E2E Tests and New-Code Coverage"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Zola
+        uses: taiki-e/install-action@v2
+        with:
+          tool: zola@${{ env.ZOLA_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Built CSS matches its sources
+        run: |
+          npm run --silent build:css
+          git diff --exit-code -- static/css/tailwind.css
+
+      - name: Playwright suite with coverage
+        env:
+          E2E_COVERAGE: test-results/coverage
+        run: npx playwright test
+
+      - name: The gate refuses what it must (its own regression suite)
+        run: node --test tests/coverage/coverage.test.mjs
+
+      # A pull request is measured from its target; a push from the revision production serves,
+      # so a red push is judged again by the next one instead of being shipped by it.
+      # tests/coverage/BASELINE is the last commit before the gate existed (no revision.txt yet).
+      - name: Measure from what production serves
+        id: base
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$PR_BASE" ]; then
+            echo "sha=$PR_BASE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          SHA=$(curl -fsSL https://korczis.github.io/u-tygra/revision.txt || true)
+          if ! printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            SHA=$(cat tests/coverage/BASELINE)
+            echo "production serves no revision.txt; measuring from the baseline $SHA"
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: New code is tested
+        env:
+          COVERAGE_BASE: ${{ steps.base.outputs.sha }}
+        run: node tests/coverage/coverage.mjs --browser test-results/coverage
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # Phase 3b': Firestore and Storage security rules against the emulators (a demo- project,
+  # no credentials): staff only write, the announcement is public
+  firebase-rules:
+    name: "Firebase Security Rules"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java (the emulators need it)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Rules suite under the emulators
+        run: |
+          npm ci --no-audit --no-fund
+          npm run --silent test:rules
+
+  # Phase 3c: The UI is built on the owner's Flowbite Pro, and no licensed file is in this public
+  # tree (rule project.ui-uses-flowbite-pro; fails closed without the licence evidence secret)
+  design-kit:
+    name: "Flowbite Pro Kit and Licence"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MAJORDOMUS_VERSION: "1.4.0"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install majordomus (pinned; the installer verifies the SHA-256 of the release)
+        run: |
+          curl -fsSL https://majordomus.dev/install.sh | sh -s -- --version "$MAJORDOMUS_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Design kit
+        run: majordomus design kit --check
+
+      - name: Design licence
+        env:
+          MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO: ${{ secrets.MAJORDOMUS_KIT_EVIDENCE_FLOWBITE_PRO }}
+        run: majordomus design licence
+
   # Phase 4: Quality Gate Summary
   quality-summary:
     name: "Quality Summary"
@@ -289,6 +420,8 @@ jobs:
       - accessibility-check
       - link-integrity
       - e2e-tests
+      - firebase-rules
+      - design-kit
     if: always()
     steps:
       - name: Quality gate evaluation
@@ -302,6 +435,8 @@ jobs:
           RESULT_A11Y: ${{ needs.accessibility-check.result }}
           RESULT_LINKS: ${{ needs.link-integrity.result }}
           RESULT_E2E: ${{ needs.e2e-tests.result }}
+          RESULT_KIT: ${{ needs.design-kit.result }}
+          RESULT_RULES: ${{ needs.firebase-rules.result }}
         run: |
           echo "======================================"
           echo "  U Tygra - Quality Gate Report"
@@ -318,18 +453,21 @@ jobs:
           echo "  Accessibility:      ${RESULT_A11Y}"
           echo "  Link Integrity:     ${RESULT_LINKS}"
           echo "  E2E Tests:          ${RESULT_E2E}"
+          echo "  Flowbite Pro kit:   ${RESULT_KIT}"
+          echo "  Firebase rules:     ${RESULT_RULES}"
           echo ""
 
           FAILED=0
-          for result in "${RESULT_CONTENT}" "${RESULT_BUILD}" "${RESULT_HTML}" "${RESULT_SEO}" "${RESULT_A11Y}" "${RESULT_LINKS}" "${RESULT_E2E}"; do
-            if [ "$result" = "failure" ]; then
+          for result in "${RESULT_CONTENT}" "${RESULT_BUILD}" "${RESULT_HTML}" "${RESULT_SEO}" "${RESULT_A11Y}" "${RESULT_LINKS}" "${RESULT_E2E}" "${RESULT_KIT}" "${RESULT_RULES}"; do
+            if [ "$result" != "success" ]; then
               FAILED=$((FAILED + 1))
             fi
           done
 
+          echo "======================================"
           if [ $FAILED -eq 0 ]; then
-            echo "Overall: PASSED (7/7 gates)"
+            echo "Overall: PASSED (9/9 gates)"
           else
             echo "::error::${FAILED} quality gate(s) failed"
+            exit 1
           fi
-          echo "======================================"

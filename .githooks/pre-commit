@@ -9,7 +9,13 @@ echo "=== Pre-commit Quality Gates ==="
 # Phase 1: Zola check (broken links, template errors)
 echo "[1/3] Zola validation..."
 if command -v zola &> /dev/null; then
-  zola check 2>&1 | tail -5
+  # The output is trimmed, the exit code is not: a failing zola check stops the commit.
+  if ! ZOLA_OUT=$(zola check 2>&1); then
+    echo "$ZOLA_OUT" | tail -20
+    echo "  ERROR: zola check failed"
+    exit 1
+  fi
+  echo "$ZOLA_OUT" | tail -5
   echo "  Zola check: PASS"
 else
   echo "  WARNING: zola not found, skipping"
@@ -105,6 +111,11 @@ fi
 
 # Majordomus supervision: the .ai/ layer must be consistent and wired
 echo "[majordomus] doctor..."
+if ! command -v majordomus >/dev/null 2>&1; then
+  echo "  ERROR: majordomus is required in this supervised repository (.ai/manifest.yaml)."
+  echo "  Install: curl -fsSL https://majordomus.dev/install.sh | sh"
+  exit 1
+fi
 MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?
 
 echo "=== All quality gates passed (6/6) ==="

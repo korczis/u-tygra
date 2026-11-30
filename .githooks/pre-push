@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 # Pre-push hook for Pivnice U Tygra
-# Majordomus: refuse a push while a supervised task is open and unfinished
+# Majordomus: refuse a push while a supervised task is open and unfinished, or while the UI
+# is not built on the declared Flowbite Pro kit (rule project.ui-uses-flowbite-pro).
 
+if ! command -v majordomus >/dev/null 2>&1; then
+  echo "ERROR: majordomus is required in this supervised repository (.ai/manifest.yaml)."
+  echo "Install: curl -fsSL https://majordomus.dev/install.sh | sh"
+  exit 1
+fi
 majordomus finish --check || exit $?
+majordomus design kit --check || exit $?

@@ -2,7 +2,7 @@
 # Version: 1.0.0
 # AIAD Standard Library v2.0.0
 
-.PHONY: help dev build deploy test docs clean test-links test-links-external test-links-internal test-links-data test-links-offline
+.PHONY: help dev build deploy test docs clean coverage design-kit verify test-links test-links-external test-links-internal test-links-data test-links-offline
 .DEFAULT_GOAL := help
 
 # Colors for output
@@ -139,6 +139,15 @@ test-e2e: ## Run Playwright E2E tests
 	@echo "$(BLUE)Running Playwright E2E tests...$(NC)"
 	@npx playwright test --reporter=list
 	@echo "$(GREEN)✓$(NC) All E2E tests passed"
+
+coverage: ## E2E suite with V8 coverage, then refuse any changed static/js line no test ran
+	@npm run --silent test:coverage
+
+design-kit: ## The UI is built on Flowbite Pro and no licensed file is in the tree
+	@majordomus design kit --check
+	@majordomus design licence
+
+verify: quality-check coverage design-kit ## Everything CI gates the deploy on
 
 test-all: quality-check test-e2e ## Run quality checks + E2E tests
 
