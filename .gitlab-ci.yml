@@ -6,7 +6,6 @@
 # licence judge runs on GitHub, which holds the evidence secret, for the same commit.
 # After the deploy, `verify` waits for production to serve the commit and runs Playwright on it.
 variables:
-  ZOLA_VERSION: "0.22.1"
   MAJORDOMUS_VERSION: "1.4.0"
   PRODUCTION_URL: "https://korczis.gitlab.io/u-tygra"
 
@@ -16,6 +15,7 @@ stages:
   - verify
 
 .zola: &zola
+  - export ZOLA_VERSION=$(cat .zola-version)
   - wget -qO zola.tar.gz https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/zola-v${ZOLA_VERSION}-x86_64-unknown-linux-musl.tar.gz
   - tar -xzf zola.tar.gz
   - chmod +x zola
@@ -72,7 +72,8 @@ firebase-rules:
 
 design-kit:
   stage: test
-  image: debian:bookworm-slim
+  # majordomus-cli does not start on Debian bookworm's glibc; ubuntu 24.04 matches GitHub's runner
+  image: ubuntu:24.04
   before_script:
     - apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates git
     - curl -fsSL https://majordomus.dev/install.sh | sh -s -- --version "$MAJORDOMUS_VERSION"

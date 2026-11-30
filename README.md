@@ -36,7 +36,7 @@ Webova prezentace **Pivnice U Tygra** — ceske hospody v Brne u parku Luzanky. 
 
 | Vrstva | Technologie | Verze |
 |--------|-------------|-------|
-| **SSG** | [Zola](https://www.getzola.org/) (Rust) | 0.22.1 |
+| **SSG** | [Zola](https://www.getzola.org/) (Rust) | `.zola-version` (0.23.4) |
 | **Sablony** | [Tera](https://keats.github.io/tera/) | bundled se Zolou |
 | **JS framework** | [Alpine.js](https://alpinejs.dev/) (CDN) | 3.15.8 |
 | **CSS framework** | [Tailwind CSS](https://tailwindcss.com/) (CDN) | 3.x |
@@ -59,7 +59,7 @@ Webova prezentace **Pivnice U Tygra** — ceske hospody v Brne u parku Luzanky. 
 
 ### Povinne
 
-- **[Zola](https://www.getzola.org/documentation/getting-started/installation/) 0.22.1+** — Static site generator
+- **[Zola](https://www.getzola.org/documentation/getting-started/installation/) přesně ve verzi z `.zola-version` (0.23.4)** — Static site generator; pre-commit jinou verzi odmítne
 
 #### Instalace Zoly
 
@@ -82,8 +82,8 @@ snap install --edge zola
 ```bash
 # Stahnout z https://github.com/getzola/zola/releases
 # Rozbalit a presunout do /usr/local/bin/
-wget https://github.com/getzola/zola/releases/download/v0.22.1/zola-v0.22.1-x86_64-unknown-linux-gnu.tar.gz
-tar xzf zola-v0.22.1-x86_64-unknown-linux-gnu.tar.gz
+wget https://github.com/getzola/zola/releases/download/v0.23.4/zola-v0.23.4-x86_64-unknown-linux-gnu.tar.gz
+tar xzf zola-v0.23.4-x86_64-unknown-linux-gnu.tar.gz
 sudo mv zola /usr/local/bin/
 ```
 
@@ -131,7 +131,7 @@ cd u-tygra
 
 ```bash
 zola --version
-# Ocekavany vystup: zola 0.22.1 nebo vyssi
+# Očekávaný výstup: zola 0.23.4 (přesně .zola-version)
 ```
 
 ### 3. Aktivovat pre-commit hooks (doporuceno)
@@ -637,7 +637,7 @@ Projekt se automaticky deployuje na **dva** hostingy pri push na `main`:
 #### GitHub Pages (`.github/workflows/pages.yml`)
 
 ```
-push to main -> checkout -> install Zola 0.22.1
+push to main -> checkout -> install Zola (.zola-version)
              -> sed rewrite base_url (GitLab -> GitHub)
              -> sed rewrite robots.txt
              -> zola check -> zola build

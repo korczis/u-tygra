@@ -9,6 +9,14 @@ echo "=== Pre-commit Quality Gates ==="
 # Phase 1: Zola check (broken links, template errors)
 echo "[1/3] Zola validation..."
 if command -v zola &> /dev/null; then
+  # The site is tested and deployed with one Zola (.zola-version); a commit checked with another
+  # one can pass here and fail to build in CI (2026-11-30: a 0.23 map literal on 0.22.1).
+  WANT_ZOLA=$(cat .zola-version 2>/dev/null || true)
+  HAVE_ZOLA=$(zola --version | awk '{print $2}')
+  if [ -n "$WANT_ZOLA" ] && [ "$HAVE_ZOLA" != "$WANT_ZOLA" ]; then
+    echo "  ERROR: zola $HAVE_ZOLA here, .zola-version pins $WANT_ZOLA (CI and deploy use it)"
+    exit 1
+  fi
   # The output is trimmed, the exit code is not: a failing zola check stops the commit.
   if ! ZOLA_OUT=$(zola check 2>&1); then
     echo "$ZOLA_OUT" | tail -20

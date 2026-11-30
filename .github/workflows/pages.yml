@@ -29,10 +29,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Zola version (.zola-version, the one tests ran on)
+        run: echo "ZOLA_VERSION=$(cat .zola-version)" >> "$GITHUB_ENV"
+
       - name: Setup Zola
         uses: taiki-e/install-action@v2
         with:
-          tool: zola@0.22.1
+          tool: zola@${{ env.ZOLA_VERSION }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

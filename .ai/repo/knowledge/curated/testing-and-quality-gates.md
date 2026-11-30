@@ -71,7 +71,9 @@ Specs import `test` from `tests/fixtures.ts`; the fixture records the coverage t
 
 ## Hooks (`core.hooksPath .githooks`)
 
-- pre-commit: `zola check` (its exit code now stops the commit; it used to be swallowed by a
+- pre-commit: the local Zola equals `.zola-version` (the one CI tests and deploys with: on
+  2026-11-30 a template that built on a local 0.23.4 failed CI's 0.22.1), `zola check` (its exit
+  code now stops the commit; it used to be swallowed by a
   pipe into `tail`), UTF-8, Flowbite JS scope, secrets, diacritics, no `\uXXXX`, `majordomus
   doctor`.
 - pre-push: `majordomus finish --check`, `majordomus design kit --check`.

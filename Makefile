@@ -15,7 +15,7 @@ NC := \033[0m # No Color
 # Project configuration
 PROJECT_NAME := u-tygra
 PROJECT_VERSION := 1.0.0
-ZOLA_VERSION := latest
+ZOLA_VERSION := $(shell cat .zola-version)
 AIAD_VERSION := 2.0.0
 
 # Directories

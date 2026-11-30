@@ -36,7 +36,7 @@ make verify               # quality-check + coverage + design-kit
 Specs import `test`/`expect` from `tests/fixtures.ts` (not `@playwright/test`): the fixture records
 the coverage the gate judges. Rules: `project.new-code-tested`, `project.ui-uses-flowbite-pro`.
 
-Requires Zola v0.22.1. Alpine.js is loaded via CDN. Tailwind + Flowbite are built ahead of time from
+Requires the Zola in `.zola-version` (0.23.4): CI, both deploys and the pre-commit hook use it. Alpine.js is loaded via CDN. Tailwind + Flowbite are built ahead of time from
 `styles/tailwind.css` into `static/css/tailwind.css` (committed, so `zola build` needs no Node):
 after changing classes in templates or `static/js`, run `make css` (or `npm ci && npm run build:css`)
 and commit the regenerated file. `npm run build:js` (also run by `make css`) copies the Flowbite JS
