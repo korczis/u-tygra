@@ -112,6 +112,18 @@ verify:
   before_script:
     - apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates
   script:
+    # GitLab Pages access control is on for this project (pages_access_level: private): the site
+    # answers a redirect to projects.gitlab.io/auth to anyone not signed in, this job included.
+    # The public production is GitHub Pages (pages.yml job verify); here the deploy is proven by
+    # pages:deploy of this pipeline, and the job says so instead of timing out.
+    - |
+      PROBE=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$PRODUCTION_URL/revision.txt")
+      case "$PROBE" in
+        30[1-8]*projects.gitlab.io/auth*)
+          echo "GitLab Pages is access-controlled (members only); nothing public to verify here."
+          echo "Public production is GitHub Pages, verified by pages.yml job verify."
+          exit 0 ;;
+      esac
     - |
       for i in $(seq 1 60); do
         GOT=$(curl -fsSL "$PRODUCTION_URL/revision.txt?t=$i" || true)

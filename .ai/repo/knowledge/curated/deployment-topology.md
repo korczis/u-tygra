@@ -54,12 +54,17 @@ Volatile; re-measure with `git fetch --all` and `git log -1 <remote>/main`.
 - The latest GitHub Actions runs (2026-03-22) show "Deploy to GitHub Pages" succeeding and the
   AIAD Quality Gates workflow failing on every push (see `testing-and-quality-gates`).
 
-## Build on each host (at dc15234)
+## Build on each host (from d0ae9c9)
 
-| host | URL | build |
-|---|---|---|
-| GitLab Pages | `https://korczis.gitlab.io/u-tygra` | `alpine:3.19`, Zola 0.22.1 musl binary, `zola check`, `zola build`, artefact `public/` |
-| GitHub Pages | `https://korczis.github.io/u-tygra` | `ubuntu-latest`, Zola 0.22.1, `sed` rewrites `base_url` and `static/robots.txt` to github.io, `zola check`, `zola build`, `deploy-pages` |
+| host | URL | who can see it | build |
+|---|---|---|---|
+| GitHub Pages | `https://korczis.github.io/u-tygra` | public: the production | `pages.yml`: quality gates (`aiad-integration.yml`), Zola from `.zola-version`, `sed` rewrites `base_url` and `static/robots.txt`, `revision.txt`, `deploy-pages`, then `verify` (Playwright on production) |
+| GitLab Pages | `https://korczis.gitlab.io/u-tygra` | project members only: Pages access control is on (`pages_access_level: private`, observed 2026-11-30; anyone else is redirected to `projects.gitlab.io/auth`) | `.gitlab-ci.yml`: `e2e`, `firebase-rules`, `design-kit`, then `pages` with Zola from `.zola-version` and `revision.txt` |
+
+Because the GitLab site is access-controlled, its `verify` job recognises the redirect and stops
+with a notice, and its coverage gate cannot read the served `revision.txt`, so it measures from
+`tests/coverage/BASELINE` (stricter, never looser). Making GitLab Pages public is a project
+setting (Settings, General, Visibility, Pages), not a file here.
 
 `base_url` in `zola.toml` is the GitLab URL; the `sed` pattern in `pages.yml` matches it
 literally (rule `project.dual-pages-deployment`). Firebase Authentication must list both hosts as
