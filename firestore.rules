@@ -1,27 +1,41 @@
 rules_version = '2';
+// Staff are the signed-in users with a document admins/{uid}. That collection is written only
+// from the Firebase console or the Admin SDK, never by a client, so signing in with any Google
+// account no longer grants write access (ADR 0004;
+// .ai/repo/knowledge/curated/firebase-data-model.md).
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Admin-only write, public read for events
+    function isStaff() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Public read, staff write: events, food menu, photo metadata
     match /events/{eventId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isStaff();
     }
 
-    // Admin-only write, public read for food menu
     match /food/{itemId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isStaff();
     }
 
-    // Admin-only for photos metadata
     match /photos/{photoId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isStaff();
     }
 
-    // Admin-only settings
+    // The announcement is shown on the public pages; other settings stay with staff
     match /settings/{doc} {
-      allow read, write: if request.auth != null;
+      allow read: if doc == 'announcement' || isStaff();
+      allow write: if isStaff();
+    }
+
+    // A signed-in user may learn whether they are staff; nobody writes here from a client
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
     }
   }
 }
