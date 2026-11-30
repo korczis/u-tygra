@@ -33,6 +33,7 @@ in:
   - docs/**
   - README.md
   - AGENTS.md
+  - GEMINI.md
   - Makefile
   - justfile
   # stack: node (package.json)
@@ -57,7 +58,7 @@ in:
   - scripts/**
   # end stack: zola
   # delivery and backend configuration
-  - CLAUDE.md
+  - .claude/CLAUDE.md
   - .github/workflows/**
   - .gitlab-ci.yml
   - .githooks/**

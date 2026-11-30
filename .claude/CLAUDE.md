@@ -26,7 +26,15 @@ make test-links-external  # Brewery, CDN, social URLs only
 make test-links-internal  # Internal paths in public/ (needs build)
 make test-links-data      # Google Sheets CSV data validation
 make test-links-offline   # Internal checks only (no network)
+
+# Enforced gates (CI runs them before either Pages deploy)
+make coverage             # Playwright E2E in Chromium + refuse changed static/js lines no test ran
+make design-kit           # Flowbite Pro kit (majordomus design kit --check) + licence
+make verify               # quality-check + coverage + design-kit
 ```
+
+Specs import `test`/`expect` from `tests/fixtures.ts` (not `@playwright/test`): the fixture records
+the coverage the gate judges. Rules: `project.new-code-tested`, `project.ui-uses-flowbite-pro`.
 
 Requires Zola v0.22.1. Alpine.js is loaded via CDN. Tailwind + Flowbite are built ahead of time from
 `styles/tailwind.css` into `static/css/tailwind.css` (committed, so `zola build` needs no Node):
@@ -43,14 +51,24 @@ One Zola page (`content/_index.md`) rendered through `templates/index.html` -> `
 ### Live Beer Data Flow
 
 ```
-Google Sheets (published CSV) -> fetch() in app.js -> CSVWorkerManager (Web Worker) -> liveBeers[] + announcement
+app.js loads -> fetch(SHEETS_CSV_URL) -> parseBeerCSV() -> window.__BEER_DATA__ (eager preload)
+Alpine init -> refreshBeerData() -> liveBeers[] + announcement (later refreshes re-fetch)
 ```
 
-The CSV is fetched client-side from a public Google Sheets export URL. Parsing happens off-main-thread via `static/js/csv-worker.js` with a main-thread fallback. The CSV URL and sheet GID are configured in `zola.toml` under `extra.sheets_id` / `extra.sheets_gid`.
+The CSV is fetched client-side from a public Google Sheets export URL and parsed on the main
+thread by `parseBeerCSV()`. The URLs are literals in `app.js` (`SHEETS_CSV_URL`, `DRINKS_CSV_URL`,
+`FOOD_CSV_URL`) and in `kiosk.html`/`vyveska.html` (`CSV_URL`); the `zola.toml` `extra.sheets_*`
+keys hold the same values but no template reads them. `CSVWorkerManager` (`csv-worker.js`) is
+instantiated and never called.
 
-**CSV column mapping** (from Google Sheets): Row 1 columns [2]-[5] form the announcement text. Beer rows use: `pivovar` (brewery), `nazev` (name), `styl` (style ID matching `beerStyles[].id`), `abv`, `cena` (price in CZK).
+**CSV column mapping** (from Google Sheets): Row 1 columns [2]-[5] form the announcement text.
+Beer rows use: `pivovar` (brewery), `nazev` (name), `styl` (style ID matching `beerStyles[].id`),
+`abv`, `ibu`, `cena` (price in CZK).
 
-**CRITICAL**: The `parseCSVFallback()` method in CSVWorkerManager must mirror the parsing logic in `csv-worker.js`. If one changes, update both.
+**CRITICAL** (rule `project.beer-data-contract`): the mapping lives in five parsers -
+`parseBeerCSV()` and `parseCSVFallback()` in `app.js`, `parseCSVData()` in `csv-worker.js`, and
+the inline ES5 parsers of `kiosk.html` and `vyveska.html`. A mapping change updates all five.
+Details: `.ai/repo/knowledge/curated/beer-menu-data-flow.md`.
 
 ### Key Data in app.js
 
@@ -83,7 +101,7 @@ When adding a new brewery, update both `breweryUrls` and `breweryIcons` objects 
 - **Glossary search**: Real-time filter on 38 beer terms
 - **Beer style encyclopedia**: 14 styles with expandable detail cards (EBC, serving temp, glass, food pairing)
 - **PWA**: Service worker, offline page, install prompt
-- **CSVWorkerManager**: Off-main-thread CSV parsing with main-thread fallback
+- **CSVWorkerManager**: Web Worker CSV parser, instantiated but unused (main thread parses)
 
 ### Styling
 
@@ -102,7 +120,9 @@ Tailwind theme defined in `styles/tailwind.css` (`@theme`) with two palettes; `p
 - Touch targets must be at least 44x44px on mobile
 - No horizontal scroll on any viewport
 - Images must use responsive sizing (`w-full`, `object-cover`, `aspect-*`)
-- Navigation: accordion menu on mobile (`md:hidden`), horizontal bar on desktop (`hidden md:flex`)
+- Navigation: accordion menu below `lg` (`lg:hidden`), horizontal bar from `lg` (`hidden lg:flex`)
+- Contrast: WCAG AA (muted text `brew-400`+, white text on `tiger-700`+); enforced by
+  `tests/responsive.spec.ts` (axe, 44px targets, no horizontal scroll, one-row header)
 - Grid layouts: single column on mobile, multi-column on larger screens (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`)
 
 ### Shared Navbar & Footer
@@ -125,6 +145,7 @@ Tailwind theme defined in `styles/tailwind.css` (`@theme`) with two palettes; `p
 | `footer` | inherit | empty | inherit | inherit | shared footer |
 | `body_tag` | inherit (app() + x-cloak) | custom (no x-data) | custom (filter only) | custom (no x-data) | app() + x-cloak |
 | `app_script` | inherit (app.js) | empty (admin.js) | empty | empty | app.js |
+| `analytics` | inherit (GA4) | empty (staff-only) | inherit | inherit | GA4 + consent banner |
 
 - **Never** create inline `<nav>` or `<footer>` elements inside `{% block body %}` — use the shared blocks
 - **Always** use `{{ config.base_url | safe }}` (with `| safe` filter) for URL references
@@ -187,7 +208,7 @@ make aiad-agents           # List agents
 make aiad-commands         # List commands
 ```
 
-<!-- majordomus:begin 9a1caad5b518 f2d9a1017395dba3 -->
+<!-- majordomus:begin 0aa06a4fe2ae f2d9a1017395dba3 -->
 # CLAUDE.md
 
 Claude Code bootstrap. The repository's provider-neutral AI context lives under

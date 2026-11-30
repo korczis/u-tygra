@@ -24,6 +24,7 @@ fixed table of who overrides what, keeps every page consistent.
 | `footer`     | inherit                  | empty               | inherit              | inherit            | shared footer    |
 | `body_tag`   | inherit (app() + x-cloak)| custom (no x-data)  | custom (filter only) | custom (no x-data) | app() + x-cloak  |
 | `app_script` | inherit (app.js)         | empty (admin.js)    | empty                | empty              | app.js           |
+| `analytics`  | inherit (GA4)            | empty (staff-only)  | inherit              | inherit            | GA4 + consent    |
 
 - `kiosk.html` overrides both `navbar` and `footer` to empty.
 - Never put a `<nav>` or `<footer>` inside `{% block body %}`.

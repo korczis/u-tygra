@@ -201,6 +201,14 @@ enforcement:
     path: majordomus
     args: [finish, --check]
     wired_by: git-hook:pre-push
+  - name: design-kit-on-push
+    path: majordomus
+    args: [design, kit, --check]
+    wired_by: git-hook:pre-push
+  - name: design-kit
+    path: majordomus
+    args: [design, kit, --check]
+    wired_by: ci:.github/workflows/aiad-integration.yml
 
 # mode: file (the default) generates the whole target; mode: region generates only the
 # text between the <!-- majordomus:begin --> and <!-- majordomus:end --> markers and
@@ -228,7 +236,19 @@ projections:
 # kit-use judge does not hold to the kit, each `- {path: <glob>, because: <why>}` with both
 # keys; the never-publish gate exempts nothing.
 ui:
-  kit: ""
+  kit: flowbite-pro
   visibility: public
-  publish: []
-  evidence: []
+  publish: [public]
+  evidence: [~/.claude/skills/flowbite-pro/pro-fingerprints.tsv]
+  # Mirrors the owner's exemptions for this repository (flowbite-pro skill, exempt.d/u-tygra.yaml):
+  # the public pages are a marketing site built from the Pro marketing navbar and footer, which
+  # carries no admin sidebar and keeps the pub's dark brew palette instead of the Pro grays.
+  exempt:
+    - path: templates/base.html
+      because: public marketing site, built from the Pro marketing navbar and footer
+    - path: templates/404.html
+      because: public marketing site, built from the Pro marketing navbar and footer
+    - path: static/offline.html
+      because: public marketing site, built from the Pro marketing navbar and footer
+    - path: tests/**
+      because: test fixtures and specs, not product UI
