@@ -24,7 +24,13 @@ test('home renders the live tap list on the built Flowbite Pro styles', async ({
   const css = page.locator('link[rel="stylesheet"][href*="css/tailwind.css"]');
   await expect(css).toHaveCount(1);
   expect(await page.locator('script[src*="cdn.tailwindcss.com"]').count()).toBe(0);
-  await expect(page.locator('#na-cepu .beer-card').first()).toBeVisible({ timeout: 20000 });
+  // The tap list renders twice (list and grid, beerView picks one; grid by default): judge the
+  // cards a reader sees, not the first in the DOM, which belongs to the hidden list.
+  await expect(page.locator('#na-cepu .beer-card:visible').first()).toBeVisible({ timeout: 20000 });
+  const shown = await page.locator('#na-cepu .beer-card:visible').count();
+  const all = await page.locator('#na-cepu .beer-card').count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown * 2).toBe(all); // exactly one of the two layouts is on screen
   expect(failed).toEqual([]);
 });
 
