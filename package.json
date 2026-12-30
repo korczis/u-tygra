@@ -10,7 +10,7 @@
     "test:headed": "npx playwright test --headed",
     "test:ui": "npx playwright test --ui",
     "test:coverage": "rm -rf test-results/coverage && E2E_COVERAGE=test-results/coverage playwright test && node tests/coverage/coverage.mjs --browser test-results/coverage",
-    "test:gate": "node --test tests/coverage/coverage.test.mjs",
+    "test:gate": "node --test tests/coverage/coverage.test.mjs tests/mesh-declaration.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-u-tygra 'node --test tests/firebase/rules.test.mjs'"
   },
   "devDependencies": {

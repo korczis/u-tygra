@@ -329,7 +329,7 @@ jobs:
         run: npx playwright test
 
       - name: The gate refuses what it must (its own regression suite)
-        run: node --test tests/coverage/coverage.test.mjs
+        run: node --test tests/coverage/coverage.test.mjs tests/mesh-declaration.test.mjs
 
       # A pull request is measured from its target; a push from the revision production serves,
       # so a red push is judged again by the next one instead of being shipped by it.
